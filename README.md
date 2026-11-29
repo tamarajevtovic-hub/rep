@@ -8,7 +8,8 @@ Radni naziv: **REP** (rep životinje + rep u teretani). Nije konačno.
 ## Šta radi (prva verzija)
 
 - **Onboarding:** ime, saputnik, režim („Napravi mi plan“ ili „Imam svoj plan“), ciljevi, mesto, oprema (teretana = sva oprema), šta te muči, mesečni plan treninga.
-- **Plan:** nedelja sa odrađenim, planiranim i propuštenim treninzima; planiranje unapred; brzo logovanje (npr. trening sa trenerom).
+- **Plan:** nedeljni i mesečni prikaz. U mesečnom tapneš dan i dodaš snagu, trčanje, basket ili trening sa trenerom; boje pokazuju vrstu, a popunjen kvadrat odrađen trening.
+- **Basket:** vrsta (trening, utakmica, napolju sa ekipom) i trajanje; računa se u plan i daje ključ.
 - **Logovanje:** snaga (vežbe, serije, ponavljanja, kilaža), trčanje (km, minuti, tempo), brzi log, beleške.
 - **Predlozi treninga** po pravilima, bez plaćenog AI: šabloni po cilju, mestu i opremi; zamene vežbi zbog problema (koleno, rame, leđa, kukovi, kor, držanje); postepeno povećanje kilaže; trčanje +~10%.
 - **AI most (besplatno):** „Kopiraj za AI“ napravi tekst za Claude ili ChatGPT; odgovor se nalepi nazad i postaje plan u kalendaru, uz pregled pre ubacivanja.

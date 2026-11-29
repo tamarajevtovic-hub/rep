@@ -121,6 +121,7 @@ export function Home({ onOpen, onGo }: { onOpen: (w: Workout) => void; onGo: (ta
 
 export function summary(w: Workout, lang: Lang): string {
   if (w.kind === 'run') return `${t(lang, 'sum.run', { km: w.run?.km ?? '?' })}${w.run?.minutes ? ` · ${w.run.minutes} min` : ''}`;
+  if (w.kind === 'basket') return `${t(lang, 'sum.basket')} · ${t(lang, `bb.${w.basket?.type ?? 'trening'}`)}${w.durationMin ? ` · ${w.durationMin} min` : ''}`;
   if (w.kind === 'quick') return `${t(lang, 'sum.quick')}${w.durationMin ? ` · ${w.durationMin} min` : ''}${w.note ? ` · ${w.note}` : ''}`;
   const n = w.exercises.length;
   const word = n === 1 ? t(lang, 'sum.ex1') : n < 5 ? t(lang, 'sum.ex2') : t(lang, 'sum.ex5');

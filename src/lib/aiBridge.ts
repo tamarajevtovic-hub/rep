@@ -6,30 +6,30 @@ import type { ExerciseEntry, Profile, Workout } from './types';
 
 const TXT = {
   sr: {
-    run: 'Trčanje', min: 'min', intro: (a: string, b: string) => `Ti si iskusan trener. Napravi mi plan treninga za 7 dana, od ${a} do ${b}.`,
+    run: 'Trčanje', min: 'min', basket: 'Basket', bb_trening: 'trening', bb_utakmica: 'utakmica', bb_napolju: 'napolju sa ekipom', intro: (a: string, b: string) => `Ti si iskusan trener. Napravi mi plan treninga za 7 dana, od ${a} do ${b}.`,
     profile: 'MOJ PROFIL', goals: 'Ciljevi', where: 'Gde treniram', equip: 'Oprema', issues: 'Šta me muči', perWeek: 'Broj treninga nedeljno',
     gym: 'teretana (sva oprema i mašine)', noEquip: 'bez opreme', general: 'opšta forma', nothing: 'ništa posebno',
     recent: 'POSLEDNJI TRENINZI', noneYet: 'Još nemam odrađenih treninga.',
     rules: 'PRAVILA',
     r1: 'Prilagodi vežbe onome što me muči i izbegni ono što to opterećuje.',
     r2: 'Postepeno povećavaj opterećenje u odnosu na poslednje treninge.',
-    r3: 'Ako treba, ubaci i trčanje.',
+    r3: 'Ako treba, ubaci i trčanje. Ako igram basket, uračunaj ga kao trening nogu i kondicije.',
     format: 'ODGOVORI ISKLJUČIVO U OVOM FORMATU, bez ikakvog drugog teksta:',
     ex1: 'Naziv treninga', ex2: 'Naziv vežbe',
-    note: 'Napomene o formatu: datum je GGGG-MM-DD; kilaža je opciona; "s" posle broja znači sekunde. Red za trčanje uvek počinje sa TRCANJE.',
+    note: 'Napomene o formatu: datum je GGGG-MM-DD; kilaža je opciona; "s" posle broja znači sekunde. Red za trčanje uvek počinje sa TRCANJE, a za basket: BASKET | 60 min.',
   },
   en: {
-    run: 'Run', min: 'min', intro: (a: string, b: string) => `You are an experienced coach. Make me a 7-day training plan, from ${a} to ${b}.`,
+    run: 'Run', min: 'min', basket: 'Basketball', bb_trening: 'practice', bb_utakmica: 'game', bb_napolju: 'pickup with friends', intro: (a: string, b: string) => `You are an experienced coach. Make me a 7-day training plan, from ${a} to ${b}.`,
     profile: 'MY PROFILE', goals: 'Goals', where: 'Where I train', equip: 'Equipment', issues: "What's bugging me", perWeek: 'Workouts per week',
     gym: 'gym (all equipment and machines)', noEquip: 'no equipment', general: 'general fitness', nothing: 'nothing in particular',
     recent: 'RECENT WORKOUTS', noneYet: "I don't have any completed workouts yet.",
     rules: 'RULES',
     r1: 'Adapt exercises to what is bugging me and avoid anything that strains it.',
     r2: 'Gradually increase the load compared to my recent workouts.',
-    r3: 'Add running if it makes sense.',
+    r3: 'Add running if it makes sense. If I play basketball, count it as leg and conditioning work.',
     format: 'ANSWER ONLY IN THIS FORMAT, with no other text:',
     ex1: 'Workout name', ex2: 'Exercise name',
-    note: 'Format notes: the date is YYYY-MM-DD; weight is optional; "s" after a number means seconds. A running line always starts with TRCANJE.',
+    note: 'Format notes: the date is YYYY-MM-DD; weight is optional; "s" after a number means seconds. A running line always starts with TRCANJE, and basketball is: BASKET | 60 min.',
   },
 };
 
@@ -37,6 +37,9 @@ function describeWorkout(w: Workout, lang: Lang): string {
   const T = TXT[lang];
   if (w.kind === 'run') {
     return `${w.date} | ${T.run} ${w.run?.km ?? '?'} km${w.run?.minutes ? `, ${w.run.minutes} ${T.min}` : ''}`;
+  }
+  if (w.kind === 'basket') {
+    return `${w.date} | ${T.basket} (${T[`bb_${w.basket?.type ?? 'trening'}`]})${w.durationMin ? `, ${w.durationMin} ${T.min}` : ''}`;
   }
   if (w.kind === 'quick') {
     return `${w.date} | ${w.title}${w.durationMin ? `, ${w.durationMin} ${T.min}` : ''}${w.note ? ` (${w.note})` : ''}`;
@@ -98,6 +101,7 @@ export interface ParseResult {
 
 const HEADER = /^#{1,4}\s*(\d{4}-\d{2}-\d{2})\s*[|–-]\s*(.+?)\s*$/;
 const EXERCISE = /^[-*•]\s*(.+?)\s*\|\s*(\d+)\s*[x×]\s*(\d+)\s*(s|sek|sec)?\s*(?:\|\s*([\d.,]+)\s*kg)?\s*$/i;
+const BASKET = /^(?:[-*•]\s*)?(?:BASKET|KO[SŠ]ARKA|BASKETBALL)\s*(?:\|\s*(\d+)\s*min)?/i;
 const RUN = /^(?:[-*•]\s*)?(?:TR[CČ]ANJE|RUN(?:NING)?)\s*\|\s*([\d.,]+)\s*km/i;
 
 function num(s: string): number {
@@ -121,6 +125,13 @@ export function parseAiPlan(text: string): ParseResult {
       continue;
     }
     if (!cur) continue; // tekst pre prvog naslova ignorišemo
+    const bb = line.match(BASKET);
+    if (bb) {
+      cur.kind = 'basket';
+      cur.basket = { type: 'trening' };
+      if (bb[1]) cur.durationMin = parseInt(bb[1], 10);
+      continue;
+    }
     const r = line.match(RUN);
     if (r) {
       cur.kind = 'run';
@@ -146,5 +157,5 @@ export function parseAiPlan(text: string): ParseResult {
     }
     errors.push(line);
   }
-  return { workouts: workouts.filter((w) => w.kind === 'run' || w.exercises.length > 0), errors };
+  return { workouts: workouts.filter((w) => w.kind === 'run' || w.kind === 'basket' || w.exercises.length > 0), errors };
 }

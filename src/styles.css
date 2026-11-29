@@ -202,3 +202,35 @@ input:focus, textarea:focus { border-color: var(--cyan); outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .zzz, .toast { animation: none; }
 }
+
+/* prekidač nedelja/mesec */
+.seg { display: flex; border: 2px solid var(--line); }
+.seg button { min-height: 40px; padding: 0 12px; background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 500; }
+.seg button.on { background: var(--text); color: var(--ink); font-weight: 700; }
+.nav-row { padding: 0 20px 12px; }
+
+/* vrste treninga: boje */
+.kmark { width: 8px; height: 8px; display: inline-block; border: 2px solid var(--kc); flex-shrink: 0; }
+.kmark.done { background: var(--kc); }
+.kmark.missed { border-color: var(--line-2); background: var(--line-2); }
+.wrow .kmark { width: 12px; height: 12px; }
+.k-strength { --kc: var(--acid); }
+.k-run { --kc: var(--cyan); }
+.k-basket { --kc: #ff8a3d; }
+.k-quick { --kc: var(--pink); }
+.kind-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--muted); }
+.kind-legend span { display: flex; align-items: center; gap: 6px; }
+
+/* mesečni kalendar */
+.mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mhead { font-size: 10px; color: var(--muted); text-align: center; padding-bottom: 2px; }
+.mday { aspect-ratio: 1 / 1.1; min-height: 44px; background: var(--surface-2); border: 2px solid var(--line); padding: 3px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.mday.past { opacity: 0.7; }
+.mday.today { border-color: var(--acid); }
+.mday.sel { background: var(--text); border-color: var(--text); color: var(--ink); opacity: 1; }
+.mday.sel .kmark.missed { border-color: #8a7f92; background: #8a7f92; }
+.mnum { font-family: var(--pixel); font-weight: 700; font-size: 13px; }
+.marks { display: flex; gap: 2px; min-height: 8px; }
+.marks .kmark { width: 7px; height: 7px; border-width: 2px; }
+.addk { min-height: 48px; background: none; border: 2px solid var(--kc); color: var(--text); font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; }
+.addk:active { background: var(--kc); color: var(--ink); }

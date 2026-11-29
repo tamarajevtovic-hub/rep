@@ -137,3 +137,23 @@ describe('engleski', () => {
     expect(LINES.en.mid[0]).toContain('{ime}');
   });
 });
+
+describe('basket i mesečno planiranje', () => {
+  it('basket iz AI plana', () => {
+    const r = parseAiPlan('### 2026-12-02 | Basket sa ekipom\nBASKET | 90 min');
+    expect(r.workouts[0].kind).toBe('basket');
+    expect(r.workouts[0].durationMin).toBe(90);
+  });
+
+  it('basket daje ključ kao i ostali treninzi', () => {
+    const d: AppData = { ...EMPTY, profile };
+    const w: Workout = { id: 'b1', date: '2026-12-05', status: 'planned', kind: 'basket', title: 'Basket', exercises: [], basket: { type: 'utakmica' }, durationMin: 60 };
+    expect(completeWorkout(d, w).gotKey).toBe(true);
+  });
+
+  it('više planiranih treninga snage dobija različite šablone', () => {
+    const a = suggestWorkout(profile, [], '2026-12-01');
+    const b = suggestWorkout(profile, [a], '2026-12-03');
+    expect(a.title).not.toBe(b.title);
+  });
+});

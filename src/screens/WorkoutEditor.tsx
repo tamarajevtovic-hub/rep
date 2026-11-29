@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { EXERCISES, exName } from '../lib/exercises';
 import { useT } from '../lib/store';
 import { newExerciseEntry } from '../lib/recommend';
-import type { ExerciseEntry, SetEntry, Workout } from '../lib/types';
+import type { BasketType, ExerciseEntry, SetEntry, Workout } from '../lib/types';
 import { Icon } from '../components/ui';
 import { todayISO } from '../lib/dates';
 
@@ -40,7 +40,7 @@ export function WorkoutEditor({
     setEx(exId, (e) => ({ ...e, sets: e.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
 
   const future = w.date > todayISO();
-  const kindLabel = tr(w.kind === 'run' ? 'ed.kindRun' : w.kind === 'quick' ? 'ed.kindQuick' : 'ed.kindStrength');
+  const kindLabel = tr(w.kind === 'run' ? 'ed.kindRun' : w.kind === 'quick' ? 'ed.kindQuick' : w.kind === 'basket' ? 'ed.kindBasket' : 'ed.kindStrength');
 
   return (
     <div className="screen overlay">
@@ -109,6 +109,22 @@ export function WorkoutEditor({
               </label>
             </div>
             {pace(w.run?.km, w.run?.minutes) && <div className="muted">{tr('ed.pace')}: <b className="text">{pace(w.run?.km, w.run?.minutes)}</b></div>}
+          </div>
+        )}
+
+        {w.kind === 'basket' && (
+          <div className="card stack12">
+            <div className="label">{tr('bb.type')}</div>
+            <div className="chips">
+              {(['trening', 'utakmica', 'napolju'] as BasketType[]).map((bt) => (
+                <button key={bt} type="button" aria-pressed={w.basket?.type === bt} className={`chip ${w.basket?.type === bt ? 'on' : ''}`} onClick={() => set({ basket: { type: bt } })}>
+                  {tr(`bb.${bt}`)}
+                </button>
+              ))}
+            </div>
+            <label className="field"><span className="label">{tr('ed.duration')}</span>
+              <input inputMode="numeric" value={w.durationMin ?? ''} onChange={(e) => set({ durationMin: numOrUndef(e.target.value) })} />
+            </label>
           </div>
         )}
 

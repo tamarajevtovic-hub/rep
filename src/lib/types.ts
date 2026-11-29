@@ -31,7 +31,8 @@ export interface ExerciseEntry {
   sets: SetEntry[];
 }
 
-export type WorkoutKind = 'strength' | 'run' | 'quick';
+export type WorkoutKind = 'strength' | 'run' | 'basket' | 'quick';
+export type BasketType = 'trening' | 'utakmica' | 'napolju';
 
 export interface Workout {
   id: string;
@@ -41,6 +42,7 @@ export interface Workout {
   title: string;
   exercises: ExerciseEntry[];
   run?: { km?: number; minutes?: number };
+  basket?: { type: BasketType };
   durationMin?: number;
   note?: string;
   source?: 'predlog' | 'ai' | 'rucno';

@@ -111,7 +111,8 @@ function entryFor(def: ExerciseDef, scheme: Scheme, history: Workout[], setsOver
 /** Predlog sledećeg treninga snage na osnovu profila i istorije. */
 export function suggestWorkout(p: Profile, history: Workout[], date: string, lang: Lang = 'sr'): Workout {
   const scheme = schemeFor(p);
-  const strengthCount = history.filter((w) => w.kind === 'strength' && w.status === 'done').length;
+  // broje se i planirani, da se kod planiranja unapred šabloni smenjuju
+  const strengthCount = history.filter((w) => w.kind === 'strength').length;
   const tpls = templates(p, lang);
   const tpl = tpls[strengthCount % tpls.length];
   const used = new Set<string>();
