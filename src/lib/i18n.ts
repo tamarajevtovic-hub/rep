@@ -88,6 +88,21 @@ const sr = {
   'ed.finish': 'ZAVRŠI · +1 KLJUČ',
   'pick.ph': 'Traži ili upiši svoju vežbu', 'pick.add': '+ Dodaj „{q}“', 'pick.title': 'Dodaj vežbu',
   // sanctuary
+  'cr.loginText': 'Prijavi se mejlom da napraviš ekipu ili uđeš u nečiju. Članovi ekipe vide tvoje treninge, mere ne.',
+  'cr.email': 'Mejl', 'cr.sendCode': 'POŠALJI KOD', 'cr.codeSent': 'Poslali smo kod na {email}. Upiši ga ovde (proveri i spam).',
+  'cr.code': 'Kod iz mejla', 'cr.enter': 'UĐI', 'cr.otherEmail': 'Drugi mejl',
+  'cr.noCrew': 'Napravi ekipu i pošalji kod prijateljima, ili uđi u postojeću.',
+  'cr.crewName': 'Ime ekipe', 'cr.create': 'NAPRAVI EKIPU', 'cr.joinCode': 'Kod ekipe', 'cr.join': 'UĐI U EKIPU', 'cr.or': 'ili',
+  'cr.codeLabel': 'Kod ekipe: {code}', 'cr.share': 'Pozovi prijatelje', 'cr.shareText': 'Uđi u moju ekipu u REP-u! Kod: {code}', 'cr.copied': 'Poziv kopiran.',
+  'cr.members': 'ČLANOVI', 'cr.thisWeek': '{n} ove nedelje', 'cr.you': 'ti', 'cr.poke': 'Bocni', 'cr.poked': 'Bocnut/a: {name}',
+  'cr.feed': 'ŠTA EKIPA TRENIRA', 'cr.feedEmpty': 'Još niko ništa nije odradio.',
+  'cr.ago0': 'danas', 'cr.ago1': 'juče', 'cr.agoN': 'pre {n} dana',
+  'cr.leave': 'Napusti ekipu', 'cr.leaveConfirm': 'Napustiti ekipu?', 'cr.signOut': 'Odjavi se', 'cr.account': 'NALOG I EKIPA',
+  'cr.signedAs': 'Nalog: {email}', 'cr.notSigned': 'Nisi prijavljen/a. Ekipu praviš u Svetilištu.',
+  'cr.pokeFrom': '{name} te bocka: {msg}',
+  'cr.err': 'Nešto nije uspelo: {msg}', 'cr.badCode': 'Kod nije dobar ili je istekao.', 'cr.noSuchCrew': 'Ne postoji ekipa sa tim kodom.',
+  'cr.refresh': 'Osveži', 'cr.pending': 'Poziv u ekipu: {code}',
+  'sa.crewStats': 'Ekipa {name} · {n} čl. · {a} životinja',
   'sa.title': 'SVETILIŠTE', 'sa.stats': 'Spaseno: {n} · Ključevi: {k}',
   'sa.cveta': 'Svetilište cveta. Svi skaču. Koka je pustila irokez.',
   'sa.ok': 'Mirno je. Životinje su zadovoljne, ali bi mogle još malo.',
@@ -198,6 +213,21 @@ const en: Record<Key, string> = {
   'ed.future': 'IN THE FUTURE', 'ed.futureTitle': "You can't finish a workout from the future",
   'ed.finish': 'FINISH · +1 KEY',
   'pick.ph': 'Search or type your own exercise', 'pick.add': '+ Add “{q}”', 'pick.title': 'Add exercise',
+  'cr.loginText': 'Sign in with email to create a crew or join one. Crew members see your workouts, not your measurements.',
+  'cr.email': 'Email', 'cr.sendCode': 'SEND CODE', 'cr.codeSent': 'We sent a code to {email}. Type it here (check spam too).',
+  'cr.code': 'Code from email', 'cr.enter': 'SIGN IN', 'cr.otherEmail': 'Different email',
+  'cr.noCrew': 'Create a crew and send the code to friends, or join an existing one.',
+  'cr.crewName': 'Crew name', 'cr.create': 'CREATE CREW', 'cr.joinCode': 'Crew code', 'cr.join': 'JOIN CREW', 'cr.or': 'or',
+  'cr.codeLabel': 'Crew code: {code}', 'cr.share': 'Invite friends', 'cr.shareText': 'Join my crew on REP! Code: {code}', 'cr.copied': 'Invite copied.',
+  'cr.members': 'MEMBERS', 'cr.thisWeek': '{n} this week', 'cr.you': 'you', 'cr.poke': 'Poke', 'cr.poked': 'Poked {name}',
+  'cr.feed': 'WHAT THE CREW DID', 'cr.feedEmpty': 'Nobody has done anything yet.',
+  'cr.ago0': 'today', 'cr.ago1': 'yesterday', 'cr.agoN': '{n} days ago',
+  'cr.leave': 'Leave crew', 'cr.leaveConfirm': 'Leave the crew?', 'cr.signOut': 'Sign out', 'cr.account': 'ACCOUNT & CREW',
+  'cr.signedAs': 'Signed in as {email}', 'cr.notSigned': 'Not signed in. You create a crew in the Sanctuary.',
+  'cr.pokeFrom': '{name} pokes you: {msg}',
+  'cr.err': 'Something went wrong: {msg}', 'cr.badCode': 'The code is wrong or expired.', 'cr.noSuchCrew': 'No crew with that code.',
+  'cr.refresh': 'Refresh', 'cr.pending': 'Crew invite: {code}',
+  'sa.crewStats': '{name} crew · {n} members · {a} animals',
   'sa.title': 'SANCTUARY', 'sa.stats': 'Rescued: {n} · Keys: {k}',
   'sa.cveta': 'The sanctuary is thriving. Everyone is bouncing. The hen grew a mohawk.',
   'sa.ok': "It's calm. The animals are content, but they could use a bit more.",
@@ -278,7 +308,7 @@ export const ANIMAL_LABELS: Record<Lang, Record<AnimalId, string>> = {
 };
 
 // Drski tekstovi saputnika. {ime} = ime saputnika.
-export const LINES: Record<Lang, Record<'never' | 'today' | 'short' | 'mid' | 'long' | 'done', string[]>> = {
+export const LINES: Record<Lang, Record<'never' | 'today' | 'short' | 'mid' | 'long' | 'done' | 'poke', string[]>> = {
   sr: {
     never: ['Još nijedan trening. Bez pritiska. Ok, malo pritiska.', 'Ja sam spremna. Patike su spremne. Čekamo samo tebe.'],
     today: ['Danas odrađeno. Ponosna sam, ali neću to reći dvaput.', 'Eto ga. Znala sam da imaš to u sebi. Negde duboko.', 'Odrađeno. Sad možeš da se hvališ. Umereno.'],
@@ -286,6 +316,7 @@ export const LINES: Record<Lang, Record<'never' | 'today' | 'short' | 'mid' | 'l
     mid: ['Tri dana na kauču. Ja sam {ime} i odradila sam više čučnjeva od tebe.', 'Kauč je javio da ste se zbližili. Meni se to ne sviđa.', 'Pauza je postala hobi. Ajde da je prekinemo.'],
     long: ['Toliko dugo te nema da sam počela da treniram sama. Dižem se, diži se i ti.', 'Svetilište pita gde si. Ja sam rekla da si na misiji. Nemoj da me razočaraš.'],
     done: ['Odrađeno! Ključ ti je u džepu.', 'To! Još jedan za svetilište.', 'Mašina. Bukvalno.'],
+    poke: ['Kauč nije sprava.', 'Tvoja životinja trenira bez tebe. Sramota.', 'Ustaj. Svetilište gleda.', 'Patike misle da su penzionisane.', 'Ajde, jedan trening. Za koke.'],
   },
   en: {
     never: ['Zero workouts so far. No pressure. Okay, a little pressure.', "I'm ready. The sneakers are ready. We're just waiting on you."],
@@ -294,5 +325,6 @@ export const LINES: Record<Lang, Record<'never' | 'today' | 'short' | 'mid' | 'l
     mid: ["Three days on the couch. I'm {ime} and I did more squats than you.", "The couch says you two got close. I don't like it.", "Taking a break became a hobby. Let's end it."],
     long: ["You've been gone so long I started training alone. I'm up, now you get up.", "The sanctuary asks where you are. I said you're on a mission. Don't let me down."],
     done: ['Done! Key in your pocket.', 'Yes! One more for the sanctuary.', 'Machine. Literally.'],
+    poke: ['The couch is not gym equipment.', 'Your animal is training without you. Shameful.', 'Get up. The sanctuary is watching.', 'Your sneakers think they retired.', 'Come on, one workout. For the hens.'],
   },
 };

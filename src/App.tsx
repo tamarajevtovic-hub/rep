@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ANIMAL_LABELS, LINES, type Key } from './lib/i18n';
 import { completeWorkout } from './lib/game';
 import { useStore, useT } from './lib/store';
+import { useCloud } from './lib/cloudStore';
 import type { Workout } from './lib/types';
 import { Icon } from './components/ui';
 import { Onboarding } from './screens/Onboarding';
@@ -27,6 +28,17 @@ export function App() {
   const [editing, setEditing] = useState<Workout | null>(null);
   const [editProfile, setEditProfile] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const cloud = useCloud();
+
+  // bockanja od ekipe stižu kao poruka
+  useEffect(() => {
+    const pk = cloud.crew?.pokes ?? [];
+    if (!pk.length) return;
+    const first = pk[pk.length - 1];
+    const from = cloud.crew?.members.find((m) => m.id === first.fromUser)?.name ?? '?';
+    setToast(tr('cr.pokeFrom', { name: from, msg: first.message }));
+    cloud.dismissPokes();
+  }, [cloud.crew?.pokes.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.documentElement.lang = lang;

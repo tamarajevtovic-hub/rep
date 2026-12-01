@@ -5,6 +5,10 @@ import { keysAvailable, nextRescueAnimal, rescue } from '../lib/game';
 import { useStore, useT } from '../lib/store';
 import type { Rescued } from '../lib/types';
 import { Sprite } from '../components/ui';
+import { crewMood } from '../lib/cloud';
+import { useCloud } from '../lib/cloudStore';
+import { CrewPanel } from './Crew';
+import type { AnimalId } from '../lib/types';
 
 export function Sanctuary({ onToast }: { onToast: (msg: string) => void }) {
   const { data, setData } = useStore();
@@ -15,7 +19,15 @@ export function Sanctuary({ onToast }: { onToast: (msg: string) => void }) {
   const today = todayISO();
   const weekAgo = addDays(today, -6);
   const recent = data.workouts.filter((w) => w.status === 'done' && w.date >= weekAgo && w.date <= today).length;
-  const mood = recent >= 3 ? 'cveta' : recent >= 1 ? 'ok' : 'pospano';
+  const cloud = useCloud();
+  const inCrew = !!cloud.crew?.crew;
+  const soloMood = recent >= 3 ? 'cveta' : recent >= 1 ? 'ok' : 'pospano';
+  const mood = inCrew ? crewMood(cloud.crew!, today) : soloMood;
+  // u ekipi: sve životinje svih članova na jednom mestu
+  const herd: AnimalId[] = inCrew
+    ? cloud.crew!.members.flatMap((m) => [m.companion, ...m.animals.map((a) => a.animal)])
+    : [p.companion, ...data.game.rescued.map((r) => r.animal)];
+  const totalAnimals = herd.length;
   const moodText = tr(`sa.${mood}` as Key);
   const sleepy = mood === 'pospano';
   const next = nextRescueAnimal(data);
@@ -36,6 +48,7 @@ export function Sanctuary({ onToast }: { onToast: (msg: string) => void }) {
           <span className="sticker pink-sticker">NO CAGES</span>
         </div>
         <div className="muted">{tr('sa.stats', { n: data.game.rescued.length, k: keys })}</div>
+        {inCrew && <div className="muted small">{tr('sa.crewStats', { name: cloud.crew!.crew!.name, n: cloud.crew!.members.length, a: totalAnimals })}</div>}
       </header>
 
       <section className={`scene ${mood}`} aria-label={tr('sa.title')}>
@@ -43,9 +56,8 @@ export function Sanctuary({ onToast }: { onToast: (msg: string) => void }) {
         <div className="ground" />
         {mood === 'cveta' && <div className="flowers" aria-hidden="true">✿ ✿ ✿ ✿ ✿</div>}
         <div className="herd">
-          <Sprite animal={p.companion} px={4} sleepy={sleepy} />
-          {data.game.rescued.slice(-5).map((r, i) => (
-            <Sprite key={i} animal={r.animal} px={4} sleepy={sleepy} />
+          {herd.slice(0, 8).map((a, i) => (
+            <Sprite key={i} animal={a} px={herd.length > 6 ? 3 : 4} sleepy={sleepy} />
           ))}
         </div>
       </section>
@@ -84,11 +96,7 @@ export function Sanctuary({ onToast }: { onToast: (msg: string) => void }) {
         )}
       </section>
 
-      <section className="card stack8">
-        <div className="pixel small">{tr('sa.crew')}</div>
-        <div className="muted small">{tr('sa.crewText')}</div>
-        <span className="tag gray-tag self-start">{tr('sa.soon')}</span>
-      </section>
+      <CrewPanel onToast={onToast} />
     </div>
   );
 }

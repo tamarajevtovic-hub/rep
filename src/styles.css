@@ -234,3 +234,12 @@ input:focus, textarea:focus { border-color: var(--cyan); outline: none; }
 .marks .kmark { width: 7px; height: 7px; border-width: 2px; }
 .addk { min-height: 48px; background: none; border: 2px solid var(--kc); color: var(--text); font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; }
 .addk:active { background: var(--kc); color: var(--ink); }
+
+/* ekipa */
+.member { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.member:last-child { border-bottom: none; }
+.feed-row { font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.feed-row:last-child { border-bottom: none; }
+
+/* elementi u listama koje se skroluju ne smeju da se skupljaju */
+.scroll > * { flex-shrink: 0; }

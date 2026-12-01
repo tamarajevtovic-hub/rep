@@ -6,6 +6,8 @@ import { EMPTY, isValidBackup, useStore, useT } from '../lib/store';
 import type { Measure } from '../lib/types';
 import { summary } from './Home';
 import { LangSwitch } from './Onboarding';
+import { useCloud } from '../lib/cloudStore';
+import { leaveCrew, signOut } from '../lib/cloud';
 
 export function Me({ onEditProfile, onToast }: { onEditProfile: () => void; onToast: (m: string) => void }) {
   const { data, setData } = useStore();
@@ -32,6 +34,7 @@ export function Me({ onEditProfile, onToast }: { onEditProfile: () => void; onTo
         <LangSwitch />
       </section>
 
+      <AccountSection />
       <AiSection onToast={onToast} />
       <Measures />
 
@@ -66,6 +69,33 @@ export function Me({ onEditProfile, onToast }: { onEditProfile: () => void; onTo
 
       <div className="warn">{tr('disclaimer')}</div>
     </div>
+  );
+}
+
+function AccountSection() {
+  const cloud = useCloud();
+  const { tr } = useT();
+  if (!cloud.enabled) return null;
+  return (
+    <section className="card stack10">
+      <div className="pixel small">{tr('cr.account')}</div>
+      {cloud.userId ? (
+        <>
+          <div className="small">{tr('cr.signedAs', { email: cloud.email ?? '' })}</div>
+          {cloud.crew?.crew && <div className="small muted">{cloud.crew.crew.name} · {tr('cr.codeLabel', { code: cloud.crew.crew.code })}</div>}
+          <div className="grid2">
+            {cloud.crew?.crew ? (
+              <button type="button" className="btn ghost" onClick={async () => {
+                if (confirm(tr('cr.leaveConfirm'))) { await leaveCrew(); await cloud.refresh(); }
+              }}>{tr('cr.leave')}</button>
+            ) : <div />}
+            <button type="button" className="btn ghost" onClick={() => signOut()}>{tr('cr.signOut')}</button>
+          </div>
+        </>
+      ) : (
+        <div className="muted small">{tr('cr.notSigned')}</div>
+      )}
+    </section>
   );
 }
 

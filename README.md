@@ -17,7 +17,7 @@ Radni naziv: **REP** (rep životinje + rep u teretani). Nije konačno.
 - **Telesne mere** (opciono) i **rezervna kopija** podataka (JSON).
 - **Srpski i engleski:** jezik se bira po jeziku telefona, a menja se u onboardingu ili u „Ja“. Prevodi su u `src/lib/i18n.ts`; vežbe se čuvaju pod srpskim nazivom, pa istorija ostaje ista kad se jezik promeni.
 
-Podaci se za sada čuvaju samo na telefonu (localStorage). Prijatelji i zajedničko svetilište dolaze u drugoj verziji (traže server, npr. besplatni Supabase).
+Podaci se čuvaju na telefonu (localStorage). **Ekipa** (prijava kodom iz mejla, jedna ekipa po osobi, zajedničko svetilište sa životinjama svih članova, feed treninga i bockanje) radi preko besplatnog Supabase-a: vidi [SUPABASE.md](SUPABASE.md). Dok `src/lib/cloudConfig.ts` nema ključeve, ekipa je isključena.
 
 > Kod bola ili povrede javi se lekaru ili fizioterapeutu. REP samo prilagođava vežbe i ne zamenjuje stručnjaka.
 
