@@ -103,6 +103,13 @@ const sr = {
   'cr.err': 'Nešto nije uspelo: {msg}', 'cr.badCode': 'Kod nije dobar ili je istekao.', 'cr.noSuchCrew': 'Ne postoji ekipa sa tim kodom.',
   'cr.refresh': 'Osveži', 'cr.pending': 'Poziv u ekipu: {code}',
   'sa.crewStats': 'Ekipa {name} · {n} čl. · {a} životinja',
+  'sa.stats2': 'Spaseno: {n} · Ključevi: {k} · Semenke: {s}',
+  'sa.tapHint': 'Tapni životinju.',
+  'deco.shop': 'UKRASI', 'deco.seeds': '{n} semenki',
+  'deco.how': 'Semenke dobijaš za svaki odrađen trening (5, i do 5 više za duži ili jači). Ključevi ostaju za spašavanje.',
+  'deco.bought': 'Postavljeno! Prevuci ga gde hoćeš.', 'deco.dragHint': 'Prevuci ukrase po livadi.',
+  'deco.remove': 'Ukloni (+{n})', 'deco.done': 'GOTOVO', 'deco.arrange': 'Uredi',
+  'story.likes': 'Voli:', 'story.close': 'Zatvori', 'done.seeds': '+{n} semenki',
   'sa.title': 'SVETILIŠTE', 'sa.stats': 'Spaseno: {n} · Ključevi: {k}',
   'sa.cveta': 'Svetilište cveta. Svi skaču. Koka je pustila irokez.',
   'sa.ok': 'Mirno je. Životinje su zadovoljne, ali bi mogle još malo.',
@@ -228,6 +235,13 @@ const en: Record<Key, string> = {
   'cr.err': 'Something went wrong: {msg}', 'cr.badCode': 'The code is wrong or expired.', 'cr.noSuchCrew': 'No crew with that code.',
   'cr.refresh': 'Refresh', 'cr.pending': 'Crew invite: {code}',
   'sa.crewStats': '{name} crew · {n} members · {a} animals',
+  'sa.stats2': 'Rescued: {n} · Keys: {k} · Seeds: {s}',
+  'sa.tapHint': 'Tap an animal.',
+  'deco.shop': 'DECORATIONS', 'deco.seeds': '{n} seeds',
+  'deco.how': 'You get seeds for every workout (5, plus up to 5 more for longer or harder ones). Keys stay for rescues.',
+  'deco.bought': 'Placed! Drag it wherever you like.', 'deco.dragHint': 'Drag decorations around the meadow.',
+  'deco.remove': 'Remove (+{n})', 'deco.done': 'DONE', 'deco.arrange': 'Arrange',
+  'story.likes': 'Loves:', 'story.close': 'Close', 'done.seeds': '+{n} seeds',
   'sa.title': 'SANCTUARY', 'sa.stats': 'Rescued: {n} · Keys: {k}',
   'sa.cveta': 'The sanctuary is thriving. Everyone is bouncing. The hen grew a mohawk.',
   'sa.ok': "It's calm. The animals are content, but they could use a bit more.",
@@ -303,8 +317,14 @@ export const ISSUE_LABELS: Record<Lang, Record<Issue, string>> = {
 };
 
 export const ANIMAL_LABELS: Record<Lang, Record<AnimalId, string>> = {
-  sr: { macka: 'Mačka', pas: 'Pas', koka: 'Koka', majmun: 'Majmun', lisica: 'Lisica', sova: 'Sova', svinja: 'Svinja' },
-  en: { macka: 'Cat', pas: 'Dog', koka: 'Hen', majmun: 'Monkey', lisica: 'Fox', sova: 'Owl', svinja: 'Pig' },
+  sr: {
+    macka: 'Mačka', pas: 'Pas', koka: 'Koka', majmun: 'Majmun', lisica: 'Lisica', sova: 'Sova', svinja: 'Svinja',
+    krava: 'Krava', koza: 'Koza', ovca: 'Ovca', zec: 'Zec', patka: 'Patka', curka: 'Ćurka', jez: 'Jež', rakun: 'Rakun', konj: 'Konj',
+  },
+  en: {
+    macka: 'Cat', pas: 'Dog', koka: 'Hen', majmun: 'Monkey', lisica: 'Fox', sova: 'Owl', svinja: 'Pig',
+    krava: 'Cow', koza: 'Goat', ovca: 'Sheep', zec: 'Rabbit', patka: 'Duck', curka: 'Turkey', jez: 'Hedgehog', rakun: 'Raccoon', konj: 'Horse',
+  },
 };
 
 // Drski tekstovi saputnika. {ime} = ime saputnika.

@@ -3,7 +3,9 @@ export type Place = 'teretana' | 'kuca' | 'napolju' | 'kombinacija';
 export type Equip = 'bucice' | 'sipka' | 'gume' | 'zgibovi' | 'kettlebell' | 'prostirka' | 'klupa' | 'masine';
 export type Issue = 'koleno' | 'rame' | 'ledja' | 'kukovi' | 'kor' | 'drzanje';
 export type Mode = 'plan' | 'svoj';
-export type AnimalId = 'macka' | 'pas' | 'koka' | 'majmun' | 'lisica' | 'sova' | 'svinja';
+export type AnimalId =
+  | 'macka' | 'pas' | 'koka' | 'majmun' | 'lisica' | 'sova' | 'svinja'
+  | 'krava' | 'koza' | 'ovca' | 'zec' | 'patka' | 'curka' | 'jez' | 'rakun' | 'konj';
 
 export interface Profile {
   name: string;
@@ -64,9 +66,21 @@ export interface Rescued {
   rare?: boolean;
 }
 
+export interface Decoration {
+  id: string;
+  item: string;
+  /** položaj na livadi u procentima (0–100) */
+  x: number;
+  y: number;
+}
+
 export interface Game {
   keysEarned: number;
   keysSpent: number;
+  seeds: number;
+  seedsSpent: number;
+  seededWorkoutIds: string[];
+  decorations: Decoration[];
   rewardedWorkoutIds: string[];
   rescued: Rescued[];
   rareMonths: string[];

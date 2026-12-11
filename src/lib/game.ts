@@ -1,6 +1,8 @@
-import { COMMON_POOL, PUNK_NAMES, RARE_ANIMAL, RESCUE_COST } from './animals';
+import { COMMON_POOL, PUNK_NAMES, RARE_POOL, RESCUE_COST } from './animals';
+import { decorById } from './decor';
+import { uid } from './dates';
 import { monthKey, todayISO } from './dates';
-import type { AppData, Rescued, Workout } from './types';
+import type { AppData, Decoration, Rescued, Workout } from './types';
 
 export function keysAvailable(d: AppData): number {
   return d.game.keysEarned - d.game.keysSpent;
@@ -24,7 +26,21 @@ function pickName(taken: string[]): string {
 export interface CompleteResult {
   data: AppData;
   gotKey: boolean;
+  seeds: number;
   rare?: Rescued;
+}
+
+/** Semenke za trening: 5 osnovno + do 5 bonusa za duži ili jači trening. */
+export function seedsFor(w: Workout): number {
+  let bonus = 0;
+  if (w.kind === 'strength') bonus = Math.floor(w.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0) / 4);
+  else if (w.kind === 'run') bonus = Math.floor((w.run?.km ?? 0) / 2);
+  else bonus = Math.floor((w.durationMin ?? 0) / 20);
+  return 5 + Math.min(5, bonus);
+}
+
+export function seedsAvailable(d: AppData): number {
+  return d.game.seeds - d.game.seedsSpent;
 }
 
 /**
@@ -47,15 +63,22 @@ export function completeWorkout(d: AppData, w: Workout): CompleteResult {
     game.rewardedWorkoutIds = [...game.rewardedWorkoutIds, w.id];
   }
 
+  let seeds = 0;
+  if (!game.seededWorkoutIds.includes(w.id)) {
+    seeds = seedsFor(done);
+    game.seeds += seeds;
+    game.seededWorkoutIds = [...game.seededWorkoutIds, w.id];
+  }
+
   let rare: Rescued | undefined;
   const month = monthKey(w.date);
   const target = d.profile?.monthlyTarget ?? 12;
   if (doneInMonth(workouts, month) >= target && !game.rareMonths.includes(month)) {
-    rare = { animal: RARE_ANIMAL, name: pickName(game.rescued.map((r) => r.name)), date: todayISO(), rare: true };
+    rare = { animal: RARE_POOL[game.rareMonths.length % RARE_POOL.length], name: pickName(game.rescued.map((r) => r.name)), date: todayISO(), rare: true };
     game.rescued.push(rare);
     game.rareMonths.push(month);
   }
-  return { data: { ...d, workouts, game }, gotKey, rare };
+  return { data: { ...d, workouts, game }, gotKey, seeds, rare };
 }
 
 export function nextRescueAnimal(d: AppData) {
@@ -71,5 +94,32 @@ export function rescue(d: AppData): { data: AppData; rescued?: Rescued } {
   return {
     data: { ...d, game: { ...d.game, keysSpent: d.game.keysSpent + RESCUE_COST, rescued: [...d.game.rescued, r] } },
     rescued: r,
+  };
+}
+
+/** Kupi ukras i postavi ga na slobodno mesto na livadi. */
+export function buyDecoration(d: AppData, itemId: string): { data: AppData; ok: boolean } {
+  const item = decorById(itemId);
+  if (!item || seedsAvailable(d) < item.price) return { data: d, ok: false };
+  const n = d.game.decorations.length;
+  const deco: Decoration = { id: uid(), item: itemId, x: 10 + ((n * 37) % 80), y: 15 + ((n * 23) % 60) };
+  return {
+    data: { ...d, game: { ...d.game, seedsSpent: d.game.seedsSpent + item.price, decorations: [...d.game.decorations, deco] } },
+    ok: true,
+  };
+}
+
+export function moveDecoration(d: AppData, id: string, x: number, y: number): AppData {
+  const clamp = (v: number) => Math.max(0, Math.min(100, v));
+  return { ...d, game: { ...d.game, decorations: d.game.decorations.map((x0) => (x0.id === id ? { ...x0, x: clamp(x), y: clamp(y) } : x0)) } };
+}
+
+/** Ukloni ukras; vraća se pola semenki. */
+export function removeDecoration(d: AppData, id: string): AppData {
+  const deco = d.game.decorations.find((x) => x.id === id);
+  const refund = Math.floor((decorById(deco?.item ?? '')?.price ?? 0) / 2);
+  return {
+    ...d,
+    game: { ...d.game, seedsSpent: Math.max(0, d.game.seedsSpent - refund), decorations: d.game.decorations.filter((x) => x.id !== id) },
   };
 }

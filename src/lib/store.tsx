@@ -9,7 +9,10 @@ export const EMPTY: AppData = {
   profile: null,
   workouts: [],
   measures: [],
-  game: { keysEarned: 0, keysSpent: 0, rewardedWorkoutIds: [], rescued: [], rareMonths: [] },
+  game: {
+    keysEarned: 0, keysSpent: 0, rewardedWorkoutIds: [], rescued: [], rareMonths: [],
+    seeds: 0, seedsSpent: 0, seededWorkoutIds: [], decorations: [],
+  },
 };
 
 function load(): AppData {
@@ -17,10 +20,21 @@ function load(): AppData {
     const raw = localStorage.getItem(KEY);
     if (!raw) return EMPTY;
     const parsed = JSON.parse(raw) as AppData;
-    return { ...EMPTY, ...parsed, game: { ...EMPTY.game, ...parsed.game } };
+    return migrate(parsed);
   } catch {
     return EMPTY;
   }
+}
+
+/** Dopunjava starije podatke novim poljima. Ko je već trenirao dobija semenke za stare treninge. */
+export function migrate(parsed: AppData): AppData {
+  const d: AppData = { ...EMPTY, ...parsed, game: { ...EMPTY.game, ...parsed.game } };
+  if (parsed.game && parsed.game.seeds === undefined) {
+    const done = d.workouts.filter((w) => w.status === 'done');
+    d.game.seeds = done.length * 5;
+    d.game.seededWorkoutIds = done.map((w) => w.id);
+  }
+  return d;
 }
 
 interface Store {

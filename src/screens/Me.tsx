@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { buildAiPrompt, parseAiPlan, type ParseResult } from '../lib/aiBridge';
 import { dayName, dayNum, todayISO } from '../lib/dates';
 import { GOAL_LABELS, ISSUE_LABELS, PLACE_LABELS, type Key } from '../lib/i18n';
-import { EMPTY, isValidBackup, useStore, useT } from '../lib/store';
+import { EMPTY, isValidBackup, migrate, useStore, useT } from '../lib/store';
 import type { Measure } from '../lib/types';
 import { summary } from './Home';
 import { LangSwitch } from './Onboarding';
@@ -52,7 +52,7 @@ export function Me({ onEditProfile, onToast }: { onEditProfile: () => void; onTo
                 const parsed = JSON.parse(await f.text());
                 if (!isValidBackup(parsed)) throw new Error();
                 if (confirm(tr('bk.confirm'))) {
-                  setData(() => ({ ...EMPTY, ...parsed }));
+                  setData(() => migrate(parsed));
                   onToast(tr('bk.loaded'));
                 }
               } catch {

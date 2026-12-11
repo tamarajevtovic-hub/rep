@@ -77,8 +77,10 @@ export function App() {
     setData(() => r.data);
     setEditing(null);
     if (r.rare) setToast(tr('done.rare', { animal: ANIMAL_LABELS[lang][r.rare.animal], name: r.rare.name }));
-    else if (r.gotKey) setToast(LINES[lang].done[data.workouts.length % LINES[lang].done.length]);
-    else setToast(tr('done.noKey'));
+    else {
+      const base = r.gotKey ? LINES[lang].done[data.workouts.length % LINES[lang].done.length] : tr('done.noKey');
+      setToast(r.seeds ? `${base} ${tr('done.seeds', { n: r.seeds })}` : base);
+    }
   };
 
   return (

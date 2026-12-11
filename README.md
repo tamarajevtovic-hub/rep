@@ -14,6 +14,7 @@ Radni naziv: **REP** (rep životinje + rep u teretani). Nije konačno.
 - **Predlozi treninga** po pravilima, bez plaćenog AI: šabloni po cilju, mestu i opremi; zamene vežbi zbog problema (koleno, rame, leđa, kukovi, kor, držanje); postepeno povećanje kilaže; trčanje +~10%.
 - **AI most (besplatno):** „Kopiraj za AI“ napravi tekst za Claude ili ChatGPT; odgovor se nalepi nazad i postaje plan u kalendaru, uz pregled pre ubacivanja.
 - **Motivacija:** ključ za svaki odrađen dan, 4 ključa = spašena životinja, ispunjen mesečni plan = retka životinja; saputnik sa nivoima; svetilište koje cveta ili drema, bez kazni.
+- **Živo svetilište:** životinje šetaju i reaguju na dodir; nebo prati doba dana (zora, dan, sumrak, noć sa zvezdama), a livada godišnje doba (sneg, lišće, cveće). 16 životinja, svaka sa kratkom pričom. Ukrasi (drvo, bara, štala, fenjer koji svetli noću, zastava „bez kaveza“...) kupuju se semenkama iz treninga i prevlače po livadi.
 - **Telesne mere** (opciono) i **rezervna kopija** podataka (JSON).
 - **Srpski i engleski:** jezik se bira po jeziku telefona, a menja se u onboardingu ili u „Ja“. Prevodi su u `src/lib/i18n.ts`; vežbe se čuvaju pod srpskim nazivom, pa istorija ostaje ista kad se jezik promeni.
 

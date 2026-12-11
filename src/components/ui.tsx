@@ -1,26 +1,32 @@
 import type { ReactNode } from 'react';
-import { SPRITES } from '../lib/animals';
+import { SPRITES, type SpriteDef } from '../lib/animals';
 import { ANIMAL_LABELS } from '../lib/i18n';
 import { useT } from '../lib/store';
 import type { AnimalId } from '../lib/types';
 
-export function Sprite({ animal, px = 6, sleepy = false }: { animal: AnimalId; px?: number; sleepy?: boolean }) {
-  const { lang } = useT();
-  const s = SPRITES[animal];
-  const w = s.rows[0].length;
-  const h = s.rows.length;
+/** Crta piksel sliku iz redova znakova i palete. */
+export function PixelArt({ def, px = 4, label }: { def: SpriteDef; px?: number; label?: string }) {
+  const w = def.rows[0].length;
+  const h = def.rows.length;
   const rects: ReactNode[] = [];
-  s.rows.forEach((row, y) => {
+  def.rows.forEach((row, y) => {
     [...row].forEach((ch, x) => {
-      const c = s.pal[ch];
+      const c = def.pal[ch];
       if (c) rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={c} />);
     });
   });
   return (
+    <svg width={w * px} height={h * px} viewBox={`0 0 ${w} ${h}`} shapeRendering="crispEdges" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      {rects}
+    </svg>
+  );
+}
+
+export function Sprite({ animal, px = 6, sleepy = false }: { animal: AnimalId; px?: number; sleepy?: boolean }) {
+  const { lang } = useT();
+  return (
     <span className={sleepy ? 'sprite sleepy' : 'sprite'}>
-      <svg width={w * px} height={h * px} viewBox={`0 0 ${w} ${h}`} shapeRendering="crispEdges" role="img" aria-label={ANIMAL_LABELS[lang][animal]}>
-        {rects}
-      </svg>
+      <PixelArt def={SPRITES[animal]} px={px} label={ANIMAL_LABELS[lang][animal]} />
       {sleepy && <span className="zzz" aria-hidden="true">z</span>}
     </span>
   );

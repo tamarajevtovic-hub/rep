@@ -157,3 +157,68 @@ describe('basket i mesečno planiranje', () => {
     expect(a.title).not.toBe(b.title);
   });
 });
+
+import { SPRITES, COMMON_POOL } from './animals';
+import { DECOR } from './decor';
+import { STORIES } from './stories';
+import { buyDecoration, removeDecoration, seedsAvailable, seedsFor } from './game';
+import { migrate } from './store';
+
+describe('živo svetilište', () => {
+  it('svaki sprite i ukras je pravougaonik i svaki znak ima boju ili je prazan', () => {
+    for (const s of [...Object.values(SPRITES), ...DECOR]) {
+      const w = s.rows[0].length;
+      for (const r of s.rows) {
+        expect(r.length).toBe(w);
+        for (const ch of r) expect(ch === '.' || ch in s.pal).toBe(true);
+      }
+    }
+  });
+
+  it('svaka životinja ima priču na oba jezika', () => {
+    for (const id of Object.keys(SPRITES)) {
+      expect(STORIES.sr[id as keyof typeof STORIES.sr]?.story).toBeTruthy();
+      expect(STORIES.en[id as keyof typeof STORIES.en]?.story).toBeTruthy();
+    }
+    expect(COMMON_POOL.length).toBeGreaterThan(10);
+  });
+
+  it('semenke: 5 osnovno, bonus do 5, jednom po treningu', () => {
+    const run: Workout = { id: 'r', date: '2026-12-01', status: 'planned', kind: 'run', title: '', exercises: [], run: { km: 6 } };
+    expect(seedsFor({ ...run, run: { km: 1 } })).toBe(5);
+    expect(seedsFor(run)).toBe(8);
+    expect(seedsFor({ ...run, run: { km: 40 } })).toBe(10);
+    let d: AppData = { ...EMPTY, profile };
+    const r1 = completeWorkout(d, run); d = r1.data;
+    expect(r1.seeds).toBe(8);
+    expect(completeWorkout(d, { ...run, status: 'done' }).seeds).toBe(0);
+    expect(seedsAvailable(d)).toBe(8);
+  });
+
+  it('kupovina i uklanjanje ukrasa', () => {
+    let d: AppData = { ...EMPTY, profile, game: { ...EMPTY.game, seeds: 30 } };
+    const r = buyDecoration(d, 'drvo');
+    expect(r.ok).toBe(true);
+    d = r.data;
+    expect(seedsAvailable(d)).toBe(10);
+    expect(buyDecoration(d, 'stala').ok).toBe(false);
+    d = removeDecoration(d, d.game.decorations[0].id);
+    expect(d.game.decorations).toHaveLength(0);
+    expect(seedsAvailable(d)).toBe(20);
+  });
+
+  it('stari podaci dobijaju semenke za već odrađene treninge', () => {
+    const old = { ...EMPTY, profile, workouts: [done('2026-11-01'), done('2026-11-02')], game: { keysEarned: 2, keysSpent: 0, rewardedWorkoutIds: [], rescued: [], rareMonths: [] } } as unknown as AppData;
+    const m = migrate(old);
+    expect(m.game.seeds).toBe(10);
+    expect(m.game.decorations).toEqual([]);
+  });
+
+  it('retke životinje se smenjuju', () => {
+    let d: AppData = { ...EMPTY, profile: { ...profile, monthlyTarget: 1 } };
+    const a = completeWorkout(d, { ...done('2026-11-05'), status: 'planned' }); d = a.data;
+    const b = completeWorkout(d, { ...done('2026-12-05'), status: 'planned' });
+    expect(a.rare?.animal).toBe('majmun');
+    expect(b.rare?.animal).toBe('konj');
+  });
+});
