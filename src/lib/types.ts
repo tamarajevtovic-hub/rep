@@ -81,6 +81,9 @@ export interface Game {
   seedsSpent: number;
   seededWorkoutIds: string[];
   decorations: Decoration[];
+  outfits: string[];
+  wearing: { head?: string; face?: string; neck?: string };
+  lastFed?: string;
   rewardedWorkoutIds: string[];
   rescued: Rescued[];
   rareMonths: string[];

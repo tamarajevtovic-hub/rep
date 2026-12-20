@@ -4,6 +4,10 @@ export interface SpriteDef {
   label: string;
   rows: string[];
   pal: Record<string, string>;
+  /** pikseli očiju (x, y) za treptanje */
+  eyes?: [number, number][];
+  /** znak iz palete kojim se oči "zatvore" */
+  lid?: string;
 }
 
 const K = '#1A1420';
@@ -27,6 +31,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '...KKKKKKKK...',
     ],
     pal: { K, O: '#FF8A3D', P: '#FF4D9A', G: '#7BC800', N: '#FF4D9A', W: '#FFFFFF' },
+    eyes: [[3, 7], [4, 7], [9, 7], [10, 7], [3, 8], [4, 8], [9, 8], [10, 8]],
+    lid: 'O',
   },
   pas: {
     label: 'Pas',
@@ -43,6 +49,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '....KKKK....',
     ],
     pal: { K, D: '#5B3A1E', B: '#C8823F', N: '#FF4D9A', P: '#D7FF3A' },
+    eyes: [[4, 3], [7, 3]],
+    lid: 'B',
   },
   koka: {
     label: 'Koka',
@@ -61,6 +69,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '.....Y..Y...',
     ],
     pal: { K, R: '#FF4D9A', W: '#FFFFFF', Y: '#FFB000' },
+    eyes: [[4, 4]],
+    lid: 'W',
   },
   majmun: {
     label: 'Majmun',
@@ -77,6 +87,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '...BBBBBB...',
     ],
     pal: { B: '#6B4226', F: '#E8C39E', E: '#D9A27A', K, P: '#4DE1FF' },
+    eyes: [[3, 4], [8, 4]],
+    lid: 'F',
   },
   lisica: {
     label: 'Lisica',
@@ -93,6 +105,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '.....WW.....',
     ],
     pal: { O: '#FF6A1A', W: '#FFFFFF', K },
+    eyes: [[2, 3], [9, 3]],
+    lid: 'O',
   },
   sova: {
     label: 'Sova',
@@ -110,6 +124,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '...Y....Y...',
     ],
     pal: { G: '#7A5C48', W: '#F4EEE6', Y: '#D7FF3A', K, B: '#FFB000', L: '#C9A88C' },
+    eyes: [[2, 4], [3, 4], [8, 4], [9, 4]],
+    lid: 'G',
   },
   svinja: {
     label: 'Svinja',
@@ -126,6 +142,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '..PP....PP..',
     ],
     pal: { P: '#FFA3C4', D: '#E5638F', K },
+    eyes: [[3, 3], [8, 3]],
+    lid: 'P',
   },
   krava: {
     label: 'Krava',
@@ -142,6 +160,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '...PPPPPPPP...',
     ],
     pal: { W: '#FFFFFF', K, P: '#FFB3C7', Y: '#E8D8A8' },
+    eyes: [[3, 4], [10, 4]],
+    lid: 'W',
   },
   koza: {
     label: 'Koza',
@@ -158,6 +178,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '.....WW.....',
     ],
     pal: { G: '#D9CBB0', H: '#8A7A60', Y: '#D7FF3A', K, W: '#FFFFFF' },
+    eyes: [[2, 4], [3, 4], [8, 4], [9, 4]],
+    lid: 'G',
   },
   ovca: {
     label: 'Ovca',
@@ -173,6 +195,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '..KK....KK..',
     ],
     pal: { W: '#F4EEE6', F: '#4A4050', Y: '#FFFFFF', P: '#FFA3C4', K },
+    eyes: [[3, 3], [8, 3]],
+    lid: 'F',
   },
   zec: {
     label: 'Zec',
@@ -189,6 +213,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '..BBBBBB..',
     ],
     pal: { B: '#BFB3C9', I: '#FFA3C4', K, W: '#FFFFFF' },
+    eyes: [[2, 5], [7, 5]],
+    lid: 'B',
   },
   patka: {
     label: 'Patka',
@@ -205,6 +231,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '.....O..O...',
     ],
     pal: { Y: '#FFD23F', O: '#FF8A3D', K },
+    eyes: [[5, 2]],
+    lid: 'Y',
   },
   curka: {
     label: 'Ćurka',
@@ -221,6 +249,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '.....Y.Y......',
     ],
     pal: { R: '#E0453A', O: '#FF8A3D', Y: '#FFD23F', B: '#7A4A2A', H: '#9FD3F0', K },
+    eyes: [[5, 4], [7, 4]],
+    lid: 'H',
   },
   jez: {
     label: 'Jež',
@@ -235,6 +265,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '..FF....FF..',
     ],
     pal: { S: '#5A4030', F: '#E8C39E', K },
+    eyes: [[8, 4]],
+    lid: 'F',
   },
   rakun: {
     label: 'Rakun',
@@ -250,6 +282,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '...GGGGGG...',
     ],
     pal: { G: '#8A8494', W: '#F4EEE6', K },
+    eyes: [[2, 5], [9, 5]],
+    lid: 'K',
   },
   konj: {
     label: 'Konj',
@@ -266,6 +300,8 @@ export const SPRITES: Record<AnimalId, SpriteDef> = {
       '....DDDD....',
     ],
     pal: { B: '#8B5A2B', P: '#FF4D9A', W: '#FFFFFF', K, D: '#5E3A1A' },
+    eyes: [[3, 3], [8, 3]],
+    lid: 'B',
   },
 };
 

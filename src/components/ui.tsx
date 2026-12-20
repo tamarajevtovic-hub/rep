@@ -1,32 +1,43 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
+import { renderSprite, runs, type Rendered } from '../lib/pixel';
+import { dressed, type Wearing } from '../lib/outfits';
 import { SPRITES, type SpriteDef } from '../lib/animals';
 import { ANIMAL_LABELS } from '../lib/i18n';
 import { useT } from '../lib/store';
 import type { AnimalId } from '../lib/types';
 
-/** Crta piksel sliku iz redova znakova i palete. */
-export function PixelArt({ def, px = 4, label }: { def: SpriteDef; px?: number; label?: string }) {
-  const w = def.rows[0].length;
-  const h = def.rows.length;
-  const rects: ReactNode[] = [];
-  def.rows.forEach((row, y) => {
-    [...row].forEach((ch, x) => {
-      const c = def.pal[ch];
-      if (c) rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={c} />);
-    });
-  });
-  return (
-    <svg width={w * px} height={h * px} viewBox={`0 0 ${w} ${h}`} shapeRendering="crispEdges" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-      {rects}
+/** Crta piksel sliku. Podrazumevano sa obrisom i senkama; `animated` dodaje hod i treptanje. */
+export function PixelArt({ def, px = 4, label, plain = false, animated = false }: {
+  def: SpriteDef; px?: number; label?: string; plain?: boolean; animated?: boolean;
+}) {
+  const opts = plain ? { outline: false, shading: false } : {};
+  const base = useMemo(() => renderSprite(def, opts), [def, plain]); // eslint-disable-line react-hooks/exhaustive-deps
+  const step = useMemo(() => (animated ? renderSprite(def, { ...opts, frame: 1 }) : null), [def, plain, animated]); // eslint-disable-line react-hooks/exhaustive-deps
+  const blink = useMemo(() => (animated && def.eyes ? renderSprite(def, { ...opts, blink: true }) : null), [def, plain, animated]); // eslint-disable-line react-hooks/exhaustive-deps
+  const svg = (r: Rendered, cls?: string) => (
+    <svg className={cls} width={r.w * px} height={r.h * px} viewBox={`0 0 ${r.w} ${r.h}`} shapeRendering="crispEdges"
+      role={label && !cls ? 'img' : undefined} aria-label={label && !cls ? label : undefined} aria-hidden={label && !cls ? undefined : true}>
+      {runs(r).map((q, i) => <rect key={i} x={q.x} y={q.y} width={q.w} height={1} fill={q.c} />)}
     </svg>
+  );
+  if (!animated) return svg(base);
+  return (
+    <span className="pxanim">
+      {svg(base, 'f0')}
+      {step && svg(step, 'f1')}
+      {blink && svg(blink, 'fb')}
+    </span>
   );
 }
 
-export function Sprite({ animal, px = 6, sleepy = false }: { animal: AnimalId; px?: number; sleepy?: boolean }) {
+export function Sprite({ animal, px = 6, sleepy = false, wearing, animated = false }: {
+  animal: AnimalId; px?: number; sleepy?: boolean; wearing?: Wearing; animated?: boolean;
+}) {
   const { lang } = useT();
+  const def = useMemo(() => (wearing ? dressed(animal, wearing) : SPRITES[animal]), [animal, wearing]);
   return (
     <span className={sleepy ? 'sprite sleepy' : 'sprite'}>
-      <PixelArt def={SPRITES[animal]} px={px} label={ANIMAL_LABELS[lang][animal]} />
+      <PixelArt def={def} px={px} label={ANIMAL_LABELS[lang][animal]} animated={animated && !sleepy} />
       {sleepy && <span className="zzz" aria-hidden="true">z</span>}
     </span>
   );
