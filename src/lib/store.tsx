@@ -12,6 +12,7 @@ export const EMPTY: AppData = {
   game: {
     keysEarned: 0, keysSpent: 0, rewardedWorkoutIds: [], rescued: [], rareMonths: [],
     seeds: 0, seedsSpent: 0, seededWorkoutIds: [], decorations: [],
+    outfits: [], wearing: {},
   },
 };
 

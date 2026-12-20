@@ -14,7 +14,7 @@ Radni naziv: **REP** (rep životinje + rep u teretani). Nije konačno.
 - **Predlozi treninga** po pravilima, bez plaćenog AI: šabloni po cilju, mestu i opremi; zamene vežbi zbog problema (koleno, rame, leđa, kukovi, kor, držanje); postepeno povećanje kilaže; trčanje +~10%.
 - **AI most (besplatno):** „Kopiraj za AI“ napravi tekst za Claude ili ChatGPT; odgovor se nalepi nazad i postaje plan u kalendaru, uz pregled pre ubacivanja.
 - **Motivacija:** ključ za svaki odrađen dan, 4 ključa = spašena životinja, ispunjen mesečni plan = retka životinja; saputnik sa nivoima; svetilište koje cveta ili drema, bez kazni.
-- **Živo svetilište:** životinje šetaju i reaguju na dodir; nebo prati doba dana (zora, dan, sumrak, noć sa zvezdama), a livada godišnje doba (sneg, lišće, cveće). 16 životinja, svaka sa kratkom pričom. Ukrasi (drvo, bara, štala, fenjer koji svetli noću, zastava „bez kaveza“...) kupuju se semenkama iz treninga i prevlače po livadi.
+- **Utočište:** poseban, mekan svet (topla livada na ivici stare šume), preko celog ekrana. Prati doba dana (dan, sumrak, noć sa svicima) i godišnje doba (sneg, lišće, cveće); kad se zabušava pada kiša, kad se trenira izađe duga. 16 životinja sa pričama, koje šetaju, reaguju na dodir i same nešto rade (patka pliva u bari, koza se penje na štalu, mačka drema na krovu, sova noću sedi na drvetu). Hranjenje jednom dnevno, ukrasi i odeća za saputnika za semenke, animacija spašavanja iz kaveza.
 - **Telesne mere** (opciono) i **rezervna kopija** podataka (JSON).
 - **Srpski i engleski:** jezik se bira po jeziku telefona, a menja se u onboardingu ili u „Ja“. Prevodi su u `src/lib/i18n.ts`; vežbe se čuvaju pod srpskim nazivom, pa istorija ostaje ista kad se jezik promeni.
 
@@ -41,4 +41,5 @@ Na telefonu otvori link i izaberi „Dodaj na početni ekran“.
 
 - `src/lib/` – logika: tipovi, vežbe, predlozi (`recommend.ts`), AI most (`aiBridge.ts`), igra (`game.ts`), životinje (`animals.ts`), čuvanje (`store.tsx`)
 - `src/screens/` – ekrani: Onboarding, Početna, Plan, Trening, Svetilište, Ja
-- `src/components/ui.tsx` – piksel sprite, čipovi, ikone
+- `src/components/cozy/` – utočište: životinje, ukrasi, odeća i scena
+- `src/components/ui.tsx` – portreti životinja, čipovi, ikone

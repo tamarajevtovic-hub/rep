@@ -166,7 +166,7 @@ import { migrate } from './store';
 
 describe('živo svetilište', () => {
   it('svaki sprite i ukras je pravougaonik i svaki znak ima boju ili je prazan', () => {
-    for (const s of [...Object.values(SPRITES), ...DECOR]) {
+    for (const s of Object.values(SPRITES)) {
       const w = s.rows[0].length;
       for (const r of s.rows) {
         expect(r.length).toBe(w);
@@ -220,5 +220,53 @@ describe('živo svetilište', () => {
     const b = completeWorkout(d, { ...done('2026-12-05'), status: 'planned' });
     expect(a.rare?.animal).toBe('majmun');
     expect(b.rare?.animal).toBe('konj');
+  });
+});
+
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import { CritterPortrait } from '../components/cozy/Critter';
+import { DecorThumb, DECOR_HEIGHT } from '../components/cozy/Decor';
+import { buyOutfit, toggleOutfit, feed } from './game';
+import { OUTFITS } from './outfits';
+
+describe('utočište u mekanom stilu', () => {
+  it('svaka životinja se crta, budna i usnula', () => {
+    for (const id of Object.keys(SPRITES)) {
+      const awake = renderToStaticMarkup(createElement(CritterPortrait, { kind: id as never }));
+      const asleep = renderToStaticMarkup(createElement(CritterPortrait, { kind: id as never, sleeping: true }));
+      expect(awake.length).toBeGreaterThan(300);
+      expect(asleep).not.toBe(awake);
+    }
+  });
+
+  it('svaki ukras ima crtež i visinu', () => {
+    for (const d of DECOR) {
+      expect(DECOR_HEIGHT[d.id]).toBeGreaterThan(0);
+      expect(renderToStaticMarkup(createElement(DecorThumb, { id: d.id })).length).toBeGreaterThan(200);
+    }
+  });
+
+  it('odeća: kupi, obuci, skini; jedna stvar po mestu', () => {
+    let d: AppData = { ...EMPTY, profile, game: { ...EMPTY.game, seeds: 100 } };
+    d = buyOutfit(d, 'kapa').data;
+    expect(d.game.wearing.head).toBe('kapa');
+    d = buyOutfit(d, 'kruna').data;
+    expect(d.game.wearing.head).toBe('kruna');
+    expect(seedsAvailable(d)).toBe(40);
+    expect(buyOutfit(d, 'kapa').ok).toBe(false);
+    d = toggleOutfit(d, 'kruna');
+    expect(d.game.wearing.head).toBeUndefined();
+    d = toggleOutfit(d, 'kapa');
+    expect(d.game.wearing.head).toBe('kapa');
+    expect(OUTFITS.length).toBeGreaterThan(5);
+  });
+
+  it('hranjenje jednom dnevno', () => {
+    let d: AppData = { ...EMPTY, profile };
+    const a = feed(d, '2026-12-20'); d = a.data;
+    expect(a.ok).toBe(true);
+    expect(feed(d, '2026-12-20').ok).toBe(false);
+    expect(feed(d, '2026-12-21').ok).toBe(true);
   });
 });

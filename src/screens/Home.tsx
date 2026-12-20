@@ -57,7 +57,7 @@ export function Home({ onOpen, onGo }: { onOpen: (w: Workout) => void; onGo: (ta
 
       <section className="card-cream">
         <div className="companion">
-          <Sprite animal={p.companion} px={7} sleepy={sleepy} />
+          <Sprite animal={p.companion} px={7} sleepy={sleepy} wearing={data.game.wearing} />
           <div className="pixel tiny">{p.companionName.toUpperCase()} · LV {lvl.level}</div>
         </div>
         <div className="stack8 grow">

@@ -1,5 +1,6 @@
 import { COMMON_POOL, PUNK_NAMES, RARE_POOL, RESCUE_COST } from './animals';
 import { decorById } from './decor';
+import { outfitById, type Slot } from './outfits';
 import { uid } from './dates';
 import { monthKey, todayISO } from './dates';
 import type { AppData, Decoration, Rescued, Workout } from './types';
@@ -122,4 +123,31 @@ export function removeDecoration(d: AppData, id: string): AppData {
     ...d,
     game: { ...d.game, seedsSpent: Math.max(0, d.game.seedsSpent - refund), decorations: d.game.decorations.filter((x) => x.id !== id) },
   };
+}
+
+/** Kupi odeću za saputnika i odmah je obuci. */
+export function buyOutfit(d: AppData, id: string): { data: AppData; ok: boolean } {
+  const o = outfitById(id);
+  if (!o || d.game.outfits.includes(id) || seedsAvailable(d) < o.price) return { data: d, ok: false };
+  return {
+    data: { ...d, game: { ...d.game, seedsSpent: d.game.seedsSpent + o.price, outfits: [...d.game.outfits, id], wearing: { ...d.game.wearing, [o.slot]: id } } },
+    ok: true,
+  };
+}
+
+/** Obuci ili skini (ako je već obučeno) komad koji je kupljen. */
+export function toggleOutfit(d: AppData, id: string): AppData {
+  const o = outfitById(id);
+  if (!o || !d.game.outfits.includes(id)) return d;
+  const slot: Slot = o.slot;
+  const wearing = { ...d.game.wearing };
+  if (wearing[slot] === id) delete wearing[slot];
+  else wearing[slot] = id;
+  return { ...d, game: { ...d.game, wearing } };
+}
+
+/** Hranjenje: jednom dnevno. */
+export function feed(d: AppData, today: string): { data: AppData; ok: boolean } {
+  if (d.game.lastFed === today) return { data: d, ok: false };
+  return { data: { ...d, game: { ...d.game, lastFed: today } }, ok: true };
 }

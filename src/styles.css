@@ -320,3 +320,140 @@ button.pet-card { cursor: pointer; font: inherit; }
 .scene2 .bubble.b-left { left: -8px; transform: none; }
 .shop-item .price { font-weight: 700; font-size: 13px; color: var(--acid); }
 .sheet-bg { z-index: 30; }
+
+/* ================= Utočište (mekani stil) ================= */
+.world { position: relative; width: 100%; height: 100%; overflow: hidden; background: #b6def0; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.world svg { display: block; width: 100%; height: 100%; }
+.world .w-critter { cursor: pointer; }
+.world.ready .w-critter { transition: transform 2.4s ease-in-out; }
+.world.compact .w-critter { cursor: inherit; }
+.world .w-act { transform-box: fill-box; transform-origin: bottom center; }
+.world .w-wander { animation: w-wander 11s ease-in-out infinite; }
+@keyframes w-wander {
+  0%, 8% { transform: translateX(0) scaleX(1); }
+  45% { transform: translateX(var(--d)) scaleX(1); }
+  50%, 58% { transform: translateX(var(--d)) scaleX(-1); }
+  95% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+.world .act-peck, .world .act-graze, .world .act-eat { animation: w-peck 2.2s ease-in-out infinite; transform-origin: 80% 95%; }
+@keyframes w-peck { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(10deg); } 80% { transform: rotate(3deg); } 90% { transform: rotate(9deg); } }
+.world .act-graze { animation-duration: 4s; }
+.world .act-roll { animation: w-roll 2.6s ease-in-out infinite; }
+@keyframes w-roll { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+.world .act-bighop, .world .act-chase { animation: w-hop 0.9s ease-in-out infinite; }
+@keyframes w-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-26px); } }
+.world .act-gallop { animation: w-gallop 5s ease-in-out infinite; }
+@keyframes w-gallop { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-120px); } }
+.world .act-strut { animation: w-strut 1.6s ease-in-out infinite; }
+@keyframes w-strut { 50% { transform: scale(1.08); } }
+.world .act-swim { animation: w-bob 2.4s ease-in-out infinite; }
+@keyframes w-bob { 50% { transform: translateY(5px) rotate(2deg); } }
+.world .act-idle:not(.w-wander):not(.sleeping) { animation: w-breathe 3.4s ease-in-out infinite; }
+.world .sleeping { animation: w-breathe 6s ease-in-out infinite; }
+@keyframes w-breathe { 50% { transform: scale(1.015, 0.985); } }
+.world .c-tail { transform-box: fill-box; transform-origin: 100% 50%; animation: w-wag 1.5s ease-in-out infinite alternate; }
+@keyframes w-wag { to { transform: rotate(14deg); } }
+.world .w-zzz text { font: 800 26px 'Nunito', system-ui, sans-serif; fill: #e8eeff; }
+.world .w-zzz { animation: w-zz 3s ease-in-out infinite; }
+@keyframes w-zz { 50% { transform: translateY(-8px); opacity: 0.6; } }
+.world .w-heart { animation: w-heart 1.4s ease-out forwards; }
+@keyframes w-heart { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-70px); opacity: 0; } }
+.world .w-bubbles circle { animation: w-rise 1.8s ease-in infinite; }
+.world .w-bubbles circle:nth-child(2) { animation-delay: -0.6s; }
+.world .w-bubbles circle:nth-child(3) { animation-delay: -1.2s; }
+@keyframes w-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-40px); opacity: 0; } }
+.world .w-bfly { animation: w-flutter 2.4s ease-in-out infinite; }
+@keyframes w-flutter { 0%, 100% { transform: translate(180px, 20px); } 50% { transform: translate(230px, -10px); } }
+.world .w-cloud { animation: w-drift linear infinite; }
+.world .w-c1 { animation-duration: 110s; } .world .w-c2 { animation-duration: 150s; animation-delay: -60s; } .world .w-c3 { animation-duration: 130s; animation-delay: -90s; }
+@keyframes w-drift { from { transform: translateX(-320px); } to { transform: translateX(1400px); } }
+.world .w-bird { animation: w-fly 40s linear infinite; }
+@keyframes w-fly { from { transform: translate(1100px, 0); } to { transform: translate(-100px, -40px); } }
+.world .w-wing { transform-box: fill-box; transform-origin: center; animation: w-flap 0.5s ease-in-out infinite alternate; }
+@keyframes w-flap { to { transform: scaleY(0.4); } }
+.world .w-leaves { transform-box: fill-box; transform-origin: bottom center; animation: w-sway 7s ease-in-out infinite alternate; }
+.world .w-sway { transform-box: fill-box; transform-origin: bottom center; animation: w-sway 3.6s ease-in-out infinite alternate; }
+.world .sw1 { animation-delay: -1.2s; } .world .sw2 { animation-delay: -2.4s; }
+@keyframes w-sway { from { rotate: -4deg; } to { rotate: 5deg; } }
+.world .w-rays { animation: w-rays 9s ease-in-out infinite alternate; }
+@keyframes w-rays { from { opacity: 0.5; } to { opacity: 0.95; } }
+.world .w-ripple, .world .c-ripple { animation: w-ripple 4s ease-in-out infinite; }
+@keyframes w-ripple { 50% { opacity: 0.25; } }
+.world .c-flag { transform-box: fill-box; transform-origin: left center; animation: w-flag 2s ease-in-out infinite alternate; }
+@keyframes w-flag { to { transform: skewY(-4deg) scaleX(0.94); } }
+.world .c-sparkle { animation: w-ripple 0.8s steps(2) infinite; }
+.world .w-twinkle { animation: w-ripple 3s ease-in-out infinite; }
+.world .w-fly { animation: w-firefly 7s ease-in-out infinite; }
+@keyframes w-firefly { 0% { transform: translate(0, 0); opacity: 0.2; } 20% { opacity: 1; } 50% { transform: translate(18px, -24px); opacity: 0.4; } 70% { opacity: 1; } 100% { transform: translate(0, 0); opacity: 0.2; } }
+.world .w-flake { animation: w-fall linear infinite; }
+.world .w-leaf { animation-name: w-fall-leaf; }
+@keyframes w-fall { to { transform: translateY(var(--fall)); } }
+@keyframes w-fall-leaf { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(30px, calc(var(--fall) / 2)) rotate(180deg); } 100% { transform: translate(-10px, var(--fall)) rotate(360deg); } }
+.world.editing .w-decor { cursor: grab; touch-action: none; }
+.world.editing .w-critter { pointer-events: none; opacity: 0.85; }
+.w-bubble {
+  position: absolute; transform: translate(-50%, -100%); max-width: min(240px, 70%); width: max-content;
+  background: #fffdf6; color: #2c3626; border-radius: 16px; padding: 8px 12px; font: 600 14px/1.35 'Nunito', system-ui, sans-serif;
+  box-shadow: 0 6px 18px rgba(30, 40, 20, 0.25); z-index: 5; pointer-events: none;
+}
+.w-bubble b { color: #3f6d3a; }
+.w-bubble.r { transform: translate(-85%, -100%); }
+.w-bubble.l { transform: translate(-15%, -100%); }
+
+/* ulaz u utočište (kartica na tabu) */
+.u-preview { position: relative; height: 230px; border-radius: 20px; overflow: hidden; border: 3px solid var(--text); cursor: pointer; padding: 0; background: none; display: block; width: 100%; }
+.u-preview .world { pointer-events: none; }
+.u-enter { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: #fffdf6; color: #2c3626; font: 800 15px 'Nunito', system-ui, sans-serif; padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); white-space: nowrap; }
+
+/* utočište preko celog ekrana */
+.u-full { position: fixed; inset: 0; z-index: 50; background: #0e0b11; display: flex; flex-direction: column; font-family: 'Nunito', system-ui, sans-serif; }
+.u-full .world { flex: 1; }
+.u-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; z-index: 6; pointer-events: none; }
+.u-top > * { pointer-events: auto; }
+.u-chip { background: rgba(255, 253, 246, 0.92); color: #2c3626; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 14px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); }
+.u-round { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255, 253, 246, 0.92); color: #2c3626; font-size: 22px; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); display: flex; align-items: center; justify-content: center; }
+.u-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); z-index: 6; pointer-events: none; }
+.u-bottom > * { pointer-events: auto; }
+.u-btn { min-height: 48px; padding: 0 16px; border-radius: 999px; border: none; background: rgba(255, 253, 246, 0.95); color: #2c3626; font: 800 15px 'Nunito', system-ui, sans-serif; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22); display: flex; align-items: center; gap: 6px; }
+.u-btn.primary { background: #3f6d3a; color: #fff; }
+.u-btn:disabled { opacity: 0.55; }
+.u-hint { position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); background: rgba(44, 54, 38, 0.85); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 13px; z-index: 6; white-space: nowrap; }
+.u-sheet-bg { position: absolute; inset: 0; z-index: 8; background: rgba(10, 14, 8, 0.35); display: flex; align-items: flex-end; }
+.u-sheet { width: 100%; max-height: 72%; overflow: auto; background: #fbf4e4; color: #2c3626; border-radius: 22px 22px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+.u-sheet h2 { margin: 0; font-size: 20px; font-weight: 800; }
+.u-tabs { display: flex; gap: 6px; }
+.u-tabs button { flex: 1; min-height: 40px; border-radius: 999px; border: 2px solid #d9c9a0; background: #fffaf0; font: 800 14px 'Nunito', system-ui, sans-serif; color: #2c3626; }
+.u-tabs button[aria-pressed=true] { background: #3f6d3a; border-color: #3f6d3a; color: #fff; }
+.u-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.u-item { background: #fffdf6; border: 2px solid #eadcb8; border-radius: 16px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 13px 'Nunito', system-ui, sans-serif; color: #2c3626; text-align: center; }
+.u-item.on { border-color: #3f6d3a; box-shadow: 0 0 0 2px #3f6d3a inset; }
+.u-item .price { color: #3f6d3a; font-weight: 800; }
+.u-item:disabled { opacity: 0.5; }
+.u-muted { color: #5d6a55; font-size: 14px; }
+
+/* kartice životinja na tabu */
+.pet-card svg { overflow: visible; }
+
+/* spašavanje: kavez se otvara */
+.rescue { position: fixed; inset: 0; z-index: 60; background: radial-gradient(circle at 50% 45%, #fdf1d6, #9cc77a 60%, #4f8f35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; font-family: 'Nunito', system-ui, sans-serif; color: #2c3626; text-align: center; overflow: hidden; }
+.rescue .stage { position: relative; width: 240px; height: 200px; }
+.rescue .who { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%) scale(0.85); animation: r-out 1s 2.2s ease-out forwards; }
+@keyframes r-out { 0% { transform: translateX(-50%) scale(0.85); } 40% { transform: translateX(-50%) translateY(-50px) scale(1.05); } 100% { transform: translateX(-50%) translateY(0) scale(1.1); } }
+.rescue .cage { position: absolute; inset: 0; animation: r-shake 0.4s 0.6s 3; }
+@keyframes r-shake { 25% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(4px) rotate(1deg); } }
+.rescue .bar { position: absolute; top: 10px; bottom: 0; width: 8px; background: #5a5a66; border-radius: 4px; animation: r-fly 0.9s 1.8s ease-in forwards; }
+.rescue .roof { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: #4a4a56; border-radius: 6px; animation: r-fly 0.9s 1.8s ease-in forwards; }
+@keyframes r-fly { to { transform: translate(var(--fx), -420px) rotate(var(--fr)); opacity: 0; } }
+.rescue .conf { position: absolute; width: 10px; height: 14px; top: 40%; left: 50%; opacity: 0; animation: r-conf 1.6s 2.2s ease-out forwards; }
+@keyframes r-conf { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--cx), var(--cy)) rotate(540deg); } }
+.rescue h2 { margin: 0; font-size: 28px; font-weight: 800; opacity: 0; animation: r-in 0.6s 2.8s forwards; }
+.rescue p { margin: 0; max-width: 360px; font-size: 16px; opacity: 0; animation: r-in 0.6s 3.1s forwards; }
+.rescue button { opacity: 0; animation: r-in 0.6s 3.4s forwards; }
+@keyframes r-in { to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .world *, .rescue * { animation: none !important; transition: none !important; }
+  .rescue h2, .rescue p, .rescue button { opacity: 1; }
+  .rescue .bar, .rescue .roof { display: none; }
+}
