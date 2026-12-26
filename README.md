@@ -16,6 +16,7 @@ Radni naziv: **REP** (rep životinje + rep u teretani). Nije konačno.
 - **Motivacija:** ključ za svaki odrađen dan, 4 ključa = spašena životinja, ispunjen mesečni plan = retka životinja; saputnik sa nivoima; svetilište koje cveta ili drema, bez kazni.
 - **Utočište:** poseban, mekan svet (topla livada na ivici stare šume), preko celog ekrana. Prati doba dana (dan, sumrak, noć sa svicima) i godišnje doba (sneg, lišće, cveće); kad se zabušava pada kiša, kad se trenira izađe duga. 16 životinja sa pričama, koje šetaju, reaguju na dodir i same nešto rade (patka pliva u bari, koza se penje na štalu, mačka drema na krovu, sova noću sedi na drvetu). Hranjenje jednom dnevno, ukrasi i odeća za saputnika za semenke, animacija spašavanja iz kaveza.
 - **Telesne mere** (opciono) i **rezervna kopija** podataka (JSON).
+- **Izvoz treninga** za poslednjih 30 dana: tabela (CSV, za Excel ili Google Sheets) ili tekst za trenera i poruke. Na telefonu se otvara meni za deljenje.
 - **Srpski i engleski:** jezik se bira po jeziku telefona, a menja se u onboardingu ili u „Ja“. Prevodi su u `src/lib/i18n.ts`; vežbe se čuvaju pod srpskim nazivom, pa istorija ostaje ista kad se jezik promeni.
 
 Podaci se čuvaju na telefonu (localStorage). **Ekipa** (prijava kodom iz mejla, jedna ekipa po osobi, zajedničko svetilište sa životinjama svih članova, feed treninga i bockanje) radi preko besplatnog Supabase-a: vidi [SUPABASE.md](SUPABASE.md). Dok `src/lib/cloudConfig.ts` nema ključeve, ekipa je isključena.

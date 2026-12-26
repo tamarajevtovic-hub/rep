@@ -270,3 +270,52 @@ describe('utočište u mekanom stilu', () => {
     expect(feed(d, '2026-12-21').ok).toBe(true);
   });
 });
+
+import { buildCsv, buildText, doneBetween, lastMonthRange } from './exportData';
+
+describe('izvoz treninga', () => {
+  const ws: Workout[] = [
+    { id: '1', date: '2026-12-20', status: 'done', kind: 'strength', title: 'Noge', note: 'Teško; ali "dobro"', durationMin: 45, exercises: [
+      { id: 'e', name: 'Goblet čučanj', unit: 'reps', sets: [{ kg: 16.5, reps: 10, done: true }, { kg: 16.5, reps: 8, done: true }, { kg: 16.5, reps: 0, done: false }] },
+      { id: 'p', name: 'Plank', unit: 'sec', sets: [{ reps: 40, done: true }] },
+    ] },
+    { id: '2', date: '2026-12-22', status: 'done', kind: 'run', title: 'Trčanje', exercises: [], run: { km: 5, minutes: 30 } },
+    { id: '3', date: '2026-12-23', status: 'done', kind: 'basket', title: 'Basket', exercises: [], basket: { type: 'utakmica' }, durationMin: 60 },
+    { id: '4', date: '2026-12-24', status: 'planned', kind: 'run', title: 'Plan', exercises: [] },
+    { id: '5', date: '2026-10-01', status: 'done', kind: 'run', title: 'Staro', exercises: [] },
+  ];
+
+  it('uzima samo odrađene iz poslednjih 30 dana', () => {
+    const { from, to } = lastMonthRange('2026-12-26');
+    expect(from).toBe('2026-11-27');
+    expect(doneBetween(ws, from, to).map((w) => w.id)).toEqual(['1', '2', '3']);
+  });
+
+  it('CSV na srpskom: tačka-zarez, decimalni zarez, red po seriji, navodnici gde treba', () => {
+    const csv = buildCsv(doneBetween(ws, '2026-11-27', '2026-12-26'), 'sr');
+    const lines = csv.replace('\uFEFF', '').trim().split('\r\n');
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    expect(lines[0].split(';')[0]).toBe('Datum');
+    expect(lines).toHaveLength(1 + 2 + 1 + 1 + 1); // zaglavlje, 2 odrađene serije, plank, trčanje, basket
+    expect(lines[1]).toContain('16,5');
+    expect(lines[1]).toContain('"Teško; ali ""dobro"""');
+    expect(lines[3]).toContain(';40;'); // sekunde u svojoj koloni
+    expect(lines[4]).toContain('5;30;6:00');
+    expect(lines[5]).toContain('Basket (utakmica)');
+  });
+
+  it('CSV na engleskom koristi zarez i engleske nazive', () => {
+    const csv = buildCsv(doneBetween(ws, '2026-11-27', '2026-12-26'), 'en');
+    expect(csv).toContain('Goblet squat');
+    expect(csv.split('\r\n')[0]).toContain('Date,Type');
+  });
+
+  it('tekst ima vežbe i zbir', () => {
+    const t = buildText(doneBetween(ws, '2026-11-27', '2026-12-26'), '2026-11-27', '2026-12-26', 'sr', 'Tamara');
+    expect(t).toContain('Goblet čučanj: 10×16,5kg, 8×16,5kg');
+    expect(t).toContain('5 km, 30 min (6:00 min/km)');
+    expect(t).toContain('Ukupno: 3 treninga · 5 km trčanja · 3 serije');
+    expect(buildText(doneBetween(ws, '2026-12-22', '2026-12-22'), 'a', 'b', 'sr')).toContain('Ukupno: 1 trening');
+    expect(buildText([], 'a', 'b', 'sr')).toContain('Nema odrađenih');
+  });
+});

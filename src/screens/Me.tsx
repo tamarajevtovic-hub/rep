@@ -8,6 +8,7 @@ import { summary } from './Home';
 import { LangSwitch } from './Onboarding';
 import { useCloud } from '../lib/cloudStore';
 import { leaveCrew, signOut } from '../lib/cloud';
+import { buildCsv, buildText, doneBetween, lastMonthRange } from '../lib/exportData';
 
 export function Me({ onEditProfile, onToast }: { onEditProfile: () => void; onToast: (m: string) => void }) {
   const { data, setData } = useStore();
@@ -35,6 +36,7 @@ export function Me({ onEditProfile, onToast }: { onEditProfile: () => void; onTo
       </section>
 
       <AccountSection />
+      <ExportSection onToast={onToast} />
       <AiSection onToast={onToast} />
       <Measures />
 
@@ -95,6 +97,71 @@ function AccountSection() {
       ) : (
         <div className="muted small">{tr('cr.notSigned')}</div>
       )}
+    </section>
+  );
+}
+
+function saveFile(name: string, content: string, type: string) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function ExportSection({ onToast }: { onToast: (m: string) => void }) {
+  const { data } = useStore();
+  const { lang, tr } = useT();
+  const { from, to } = lastMonthRange(todayISO());
+  const list = doneBetween(data.workouts, from, to);
+  const file = `rep-treninzi-${from}-${to}.csv`;
+
+  const shareCsv = async () => {
+    const csv = buildCsv(list, lang);
+    try {
+      const f = new File([csv], file, { type: 'text/csv' });
+      if (navigator.canShare?.({ files: [f] })) {
+        await navigator.share({ files: [f], title: tr('ex.title') });
+        return;
+      }
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return;
+    }
+    saveFile(file, csv, 'text/csv;charset=utf-8');
+    onToast(tr('ex.saved'));
+  };
+
+  const shareText = async () => {
+    const text = buildText(list, from, to, lang, data.profile?.name);
+    try {
+      if (navigator.share) {
+        await navigator.share({ text, title: tr('ex.title') });
+        return;
+      }
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      onToast(tr('ex.copied'));
+    } catch {
+      saveFile(file.replace('.csv', '.txt'), text, 'text/plain;charset=utf-8');
+      onToast(tr('ex.saved'));
+    }
+  };
+
+  return (
+    <section className="card stack10">
+      <div className="pixel small">{tr('ex.title')}</div>
+      <div className="muted small">{tr('ex.range', { from, to, n: list.length })}</div>
+      <div className="grid2">
+        <button type="button" className="btn ghost" disabled={!list.length} onClick={shareCsv}>{tr('ex.csv')}</button>
+        <button type="button" className="btn ghost" disabled={!list.length} onClick={shareText}>{tr('ex.text')}</button>
+      </div>
+      <div className="muted xs">{tr('ex.hint')}</div>
     </section>
   );
 }
