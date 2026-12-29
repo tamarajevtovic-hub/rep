@@ -8,7 +8,7 @@ import { summary } from './Home';
 import { LangSwitch } from './Onboarding';
 import { useCloud } from '../lib/cloudStore';
 import { leaveCrew, signOut } from '../lib/cloud';
-import { buildCsv, buildText, doneBetween, lastMonthRange } from '../lib/exportData';
+import { buildCsv, buildText, doneBetween, lastMonthRange, measuresBetween } from '../lib/exportData';
 
 export function Me({ onEditProfile, onToast }: { onEditProfile: () => void; onToast: (m: string) => void }) {
   const { data, setData } = useStore();
@@ -117,10 +117,12 @@ function ExportSection({ onToast }: { onToast: (m: string) => void }) {
   const { lang, tr } = useT();
   const { from, to } = lastMonthRange(todayISO());
   const list = doneBetween(data.workouts, from, to);
+  const ms = measuresBetween(data.measures, from, to);
+  const nothing = !list.length && !ms.length;
   const file = `rep-treninzi-${from}-${to}.csv`;
 
   const shareCsv = async () => {
-    const csv = buildCsv(list, lang);
+    const csv = buildCsv(list, lang, ms);
     try {
       const f = new File([csv], file, { type: 'text/csv' });
       if (navigator.canShare?.({ files: [f] })) {
@@ -135,7 +137,7 @@ function ExportSection({ onToast }: { onToast: (m: string) => void }) {
   };
 
   const shareText = async () => {
-    const text = buildText(list, from, to, lang, data.profile?.name);
+    const text = buildText(list, from, to, lang, data.profile?.name, ms);
     try {
       if (navigator.share) {
         await navigator.share({ text, title: tr('ex.title') });
@@ -156,10 +158,10 @@ function ExportSection({ onToast }: { onToast: (m: string) => void }) {
   return (
     <section className="card stack10">
       <div className="pixel small">{tr('ex.title')}</div>
-      <div className="muted small">{tr('ex.range', { from, to, n: list.length })}</div>
+      <div className="muted small">{tr('ex.range', { from, to, n: list.length, m: ms.length })}</div>
       <div className="grid2">
-        <button type="button" className="btn ghost" disabled={!list.length} onClick={shareCsv}>{tr('ex.csv')}</button>
-        <button type="button" className="btn ghost" disabled={!list.length} onClick={shareText}>{tr('ex.text')}</button>
+        <button type="button" className="btn ghost" disabled={nothing} onClick={shareCsv}>{tr('ex.csv')}</button>
+        <button type="button" className="btn ghost" disabled={nothing} onClick={shareText}>{tr('ex.text')}</button>
       </div>
       <div className="muted xs">{tr('ex.hint')}</div>
     </section>

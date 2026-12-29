@@ -2,7 +2,7 @@
 import { addDays, dayName } from './dates';
 import { exName } from './exercises';
 import type { Lang } from './i18n';
-import type { Workout } from './types';
+import type { Measure, Workout } from './types';
 
 const KIND: Record<Lang, Record<Workout['kind'], string>> = {
   sr: { strength: 'Snaga', run: 'Trčanje', basket: 'Basket', quick: 'Brzi log' },
@@ -16,6 +16,21 @@ const HEAD: Record<Lang, string[]> = {
   sr: ['Datum', 'Vrsta', 'Naziv', 'Vežba', 'Serija', 'Kg', 'Ponavljanja', 'Sekunde', 'Km', 'Minuta', 'Tempo (min/km)', 'Trajanje (min)', 'Beleška'],
   en: ['Date', 'Type', 'Name', 'Exercise', 'Set', 'Kg', 'Reps', 'Seconds', 'Km', 'Minutes', 'Pace (min/km)', 'Duration (min)', 'Note'],
 };
+
+type MKey = 'weight' | 'waist' | 'hips' | 'chest' | 'arm';
+const MKEYS: MKey[] = ['weight', 'waist', 'hips', 'chest', 'arm'];
+const MLABEL: Record<Lang, Record<MKey, string>> = {
+  sr: { weight: 'Težina', waist: 'Struk', hips: 'Kukovi', chest: 'Grudi', arm: 'Nadlaktica' },
+  en: { weight: 'Weight', waist: 'Waist', hips: 'Hips', chest: 'Chest', arm: 'Upper arm' },
+};
+const MUNIT: Record<MKey, string> = { weight: 'kg', waist: 'cm', hips: 'cm', chest: 'cm', arm: 'cm' };
+
+/** Merenja u periodu [od, do], po datumu. */
+export function measuresBetween(measures: Measure[], from: string, to: string): Measure[] {
+  return measures
+    .filter((m) => m.date >= from && m.date <= to && MKEYS.some((k) => m[k] !== undefined))
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
 
 /** Odrađeni treninzi u periodu [od, do], po datumu. */
 export function doneBetween(workouts: Workout[], from: string, to: string): Workout[] {
@@ -50,7 +65,7 @@ function cell(v: string, sep: string): string {
  * Na srpskom tačka-zarez i decimalni zarez (kako Excel sa srpskim podešavanjima očekuje), na engleskom zarez.
  * Počinje oznakom UTF-8 (BOM) da bi Excel lepo prikazao č, ć, š, ž, đ.
  */
-export function buildCsv(workouts: Workout[], lang: Lang): string {
+export function buildCsv(workouts: Workout[], lang: Lang, measures: Measure[] = []): string {
   const sep = lang === 'sr' ? ';' : ',';
   const rows: string[][] = [HEAD[lang]];
   for (const w of workouts) {
@@ -73,6 +88,12 @@ export function buildCsv(workouts: Workout[], lang: Lang): string {
       rows.push([w.date, KIND[lang][w.kind], title, '', '', '', '', '', '', '', '', num(w.durationMin, lang), w.note ?? '']);
     }
   }
+  if (measures.length) {
+    // mere kao poseban deo ispod treninga
+    rows.push([], [lang === 'sr' ? 'TELESNE MERE' : 'BODY MEASUREMENTS']);
+    rows.push([HEAD[lang][0], ...MKEYS.map((k) => `${MLABEL[lang][k]} (${MUNIT[k]})`)]);
+    for (const m of measures) rows.push([m.date, ...MKEYS.map((k) => num(m[k], lang))]);
+  }
   return '\uFEFF' + rows.map((r) => r.map((v) => cell(v, sep)).join(sep)).join('\r\n') + '\r\n';
 }
 
@@ -92,10 +113,10 @@ function plural(n: number, lang: Lang, forms: { sr: [string, string, string]; en
 }
 
 /** Kratak tekst za poruku ili trenera. */
-export function buildText(workouts: Workout[], from: string, to: string, lang: Lang, name?: string): string {
+export function buildText(workouts: Workout[], from: string, to: string, lang: Lang, name?: string, measures: Measure[] = []): string {
   const T = TXT[lang];
   const lines: string[] = [`${T.title}${name ? ` · ${name}` : ''} · ${from} – ${to}`, ''];
-  if (!workouts.length) return [...lines, T.none].join('\n');
+  if (!workouts.length) return [...lines, T.none, ...measureLines(measures, lang)].join('\n');
   for (const w of workouts) {
     const day = `${dayName(w.date, lang)} ${w.date.slice(8, 10)}.${w.date.slice(5, 7)}.`;
     if (w.kind === 'strength') {
@@ -119,5 +140,22 @@ export function buildText(workouts: Workout[], from: string, to: string, lang: L
   const tw = plural(workouts.length, lang, { sr: ['trening', 'treninga', 'treninga'], en: ['workout', 'workouts'] });
   const ts = plural(sets, lang, { sr: ['serija', 'serije', 'serija'], en: ['set', 'sets'] });
   lines.push('', `${T.total}: ${workouts.length} ${tw}${km ? ` · ${num(Math.round(km * 10) / 10, lang)} ${T.km}` : ''}${sets ? ` · ${sets} ${ts}` : ''}`);
-  return lines.join('\n');
+  return [...lines, ...measureLines(measures, lang)].join('\n');
+}
+
+/** Mere u tekstu: poslednja vrednost i promena od prvog merenja u periodu. */
+function measureLines(measures: Measure[], lang: Lang): string[] {
+  if (!measures.length) return [];
+  const out = ['', lang === 'sr' ? 'Telesne mere:' : 'Body measurements:'];
+  for (const k of MKEYS) {
+    const vals = measures.filter((m) => m[k] !== undefined);
+    if (!vals.length) continue;
+    const first = vals[0][k]!;
+    const last = vals[vals.length - 1][k]!;
+    const diff = Math.round((last - first) * 10) / 10;
+    const change = vals.length > 1 && diff !== 0 ? ` (${diff > 0 ? '+' : '−'}${num(Math.abs(diff), lang)})` : '';
+    const from = vals.length > 1 ? `${num(first, lang)} → ` : '';
+    out.push(`  • ${MLABEL[lang][k]}: ${from}${num(last, lang)} ${MUNIT[k]}${change}`);
+  }
+  return out;
 }

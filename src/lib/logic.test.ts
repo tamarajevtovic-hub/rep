@@ -271,7 +271,7 @@ describe('utočište u mekanom stilu', () => {
   });
 });
 
-import { buildCsv, buildText, doneBetween, lastMonthRange } from './exportData';
+import { buildCsv, buildText, doneBetween, lastMonthRange, measuresBetween } from './exportData';
 
 describe('izvoz treninga', () => {
   const ws: Workout[] = [
@@ -317,5 +317,30 @@ describe('izvoz treninga', () => {
     expect(t).toContain('Ukupno: 3 treninga · 5 km trčanja · 3 serije');
     expect(buildText(doneBetween(ws, '2026-12-22', '2026-12-22'), 'a', 'b', 'sr')).toContain('Ukupno: 1 trening');
     expect(buildText([], 'a', 'b', 'sr')).toContain('Nema odrađenih');
+  });
+});
+
+describe('izvoz mera', () => {
+  const ms = [
+    { date: '2026-12-01', weight: 70, waist: 80 },
+    { date: '2026-12-20', weight: 68.5, waist: 78, arm: 30 },
+    { date: '2026-10-01', weight: 75 },
+    { date: '2026-12-21' },
+  ];
+  it('uzima merenja iz perioda koja imaju bar jednu vrednost', () => {
+    expect(measuresBetween(ms, '2026-11-27', '2026-12-26').map((m) => m.date)).toEqual(['2026-12-01', '2026-12-20']);
+  });
+  it('CSV ima poseban deo sa merama', () => {
+    const csv = buildCsv([], 'sr', measuresBetween(ms, '2026-11-27', '2026-12-26'));
+    const lines = csv.replace('\uFEFF', '').trim().split('\r\n');
+    expect(lines).toContain('TELESNE MERE');
+    expect(lines).toContain('Datum;Težina (kg);Struk (cm);Kukovi (cm);Grudi (cm);Nadlaktica (cm)');
+    expect(lines).toContain('2026-12-20;68,5;78;;;30');
+  });
+  it('tekst pokazuje promenu od prvog merenja', () => {
+    const t = buildText([], '2026-11-27', '2026-12-26', 'sr', undefined, measuresBetween(ms, '2026-11-27', '2026-12-26'));
+    expect(t).toContain('Težina: 70 → 68,5 kg (−1,5)');
+    expect(t).toContain('Struk: 80 → 78 cm (−2)');
+    expect(t).toContain('Nadlaktica: 30 cm');
   });
 });
